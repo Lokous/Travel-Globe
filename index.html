@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西班牙藝術・音樂・表演藝術 跨領域研習地圖</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; background: #0f172a; color: #f8fafc; }
+
+    /* Leaflet custom pin */
+    .custom-pin {
+      width: 30px; height: 30px; border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease;
+    }
+    .custom-pin:hover { transform: rotate(-45deg) scale(1.25); }
+    .custom-pin span { transform: rotate(45deg); font-size: 11px; font-weight: 800; color: #fff; }
+
+    /* Polaroid Scattered Collage (Enlarged 1.5x~2x, spanning ~2/3+ background) */
+    .polaroid-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 35% 45%, #1e293b 0%, #090e1a 100%);
+      overflow: hidden;
+    }
+    .polaroid-card {
+      position: absolute;
+      background: #fef9c3; /* 淡黃色復古拍立得邊框，可改成 #ffffff */
+      padding: 10px 10px 32px 10px;
+      border-radius: 5px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0,0,0,0.35);
+      cursor: zoom-in;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      width: 340px;       /* 原 220px -> 放大約 1.55 倍 */
+      max-width: 32vw;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) scale(1.18) !important;
+      z-index: 80 !important; /* 自動浮到文字卡 (z-index: 30) 之上，絕不遮擋放大效果 */
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.85);
+    }
+    .polaroid-card img, .polaroid-card video {
+      width: 100%;
+      height: 235px;      /* 原 155px -> 放大約 1.52 倍 */
+      object-fit: cover;
+      display: block;
+      background: #0f172a;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .polaroid-caption {
+      position: absolute;
+      bottom: 7px;
+      left: 12px;
+      right: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    /* Glassmorphism Info Card: In front of photos normally, behind hovered/enlarged photos */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 3px; }
+  </style>
+</head>
+<body class="flex flex-col h-screen">
+
+  <!-- Top Bar -->
+  <header class="h-14 px-4 flex items-center justify-between bg-slate-900/95 border-b border-slate-700/80 z-40 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <span class="text-xl">🇪🇸</span>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-wide text-amber-400">西班牙藝術・音樂・表演藝術 跨領域研習</h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">加泰隆尼亞＆巴塞隆納 17 站互動地圖 × 拍立得散落拼貼簡報（免 API Key）</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="exportDataJSON()" title="將您編輯過的文案匯出" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700/80 hover:bg-emerald-600 text-white transition">
+        💾 匯出設定
+      </button>
+      <button id="btnMapMode" onclick="switchMode('map')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">
+        🗺️ 互動地圖
+      </button>
+      <button id="btnSlideMode" onclick="switchMode('slide')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+        🖥️ 簡報投影
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="relative flex-1 overflow-hidden">
+
+    <!-- VIEW 1: MAP MODE -->
+    <div id="mapView" class="w-full h-full flex">
+      <aside class="w-72 bg-slate-900/95 border-r border-slate-700/80 flex flex-col shrink-0 z-20 hidden md:flex">
+        <div class="p-3 border-b border-slate-800">
+          <p class="text-xs font-semibold text-slate-400 mb-2">主題篩選</p>
+          <div class="flex flex-wrap gap-1.5" id="filterChips"></div>
+        </div>
+        <div id="stationList" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+      </aside>
+      <!-- Leaflet Map with Esri Dark Gray (NO API KEY, works locally on file:///) -->
+      <div id="map" class="flex-1 h-full z-10"></div>
+    </div>
+
+    <!-- VIEW 2: SLIDE / POLAROID COLLAGE MODE -->
+    <div id="slideView" class="hidden w-full h-full relative">
+      <!-- Scattered Polaroid Collage Wall (Background ~2/3+ of screen) -->
+      <div id="polaroidStage" class="polaroid-stage"></div>
+
+      <!-- Floating Top-Left Badge & Controls -->
+      <div class="absolute top-4 left-4 z-40 flex flex-wrap items-center gap-2">
+        <span id="slideCategoryBadge" class="px-3 py-1 rounded-full text-xs font-bold shadow-lg"></span>
+        <span id="slideCounter" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/85 border border-white/15 backdrop-blur-md">1 / 17</span>
+        <label class="cursor-pointer px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-lg transition flex items-center gap-1">
+          ➕ 替換本機照片/影片
+          <input type="file" multiple accept="image/*,video/*" class="hidden" onchange="handleLocalUpload(event)" />
+        </label>
+        <button onclick="shufflePolaroids()" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-amber-300 shadow-lg transition">
+          🔀 重新散落排列
+        </button>
+        <button id="btnToggleCard" onclick="toggleInfoCard()" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 shadow-lg transition">
+          👁️ 隱藏文字卡
+        </button>
+      </div>
+
+      <!-- Floating Right-Bottom Glassmorphism Card (Front layer z-30, hovered photo is z-80) -->
+      <div id="infoCard" class="glass-card absolute right-4 bottom-16 z-30 w-[92%] md:w-[44%] h-[58vh] rounded-2xl p-6 flex flex-col justify-between overflow-y-auto">
+        <!-- Read Mode -->
+        <div id="cardReadMode" class="flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <p id="slideSubTitle" class="text-xs font-semibold tracking-wider text-amber-400 uppercase"></p>
+                <h2 id="slideTitle" class="text-2xl font-extrabold text-white leading-tight mt-1"></h2>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleEditMode(true)" class="text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-300 font-semibold transition">✏️ 編輯</button>
+                <button onclick="switchMode('map')" class="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">回地圖</button>
+              </div>
+            </div>
+            <p id="slideDesc" class="text-base text-slate-100 leading-relaxed mb-4"></p>
+            <div class="bg-white/5 border border-white/15 rounded-xl p-4">
+              <p class="text-xs font-bold text-amber-300 mb-1.5">💡 跨領域教學引導重點</p>
+              <p id="slideFocus" class="text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+            <span>滑鼠移到照片會自動浮至最前方並轉正放大，點擊可全螢幕檢視</span>
+            <span>鍵盤 ← / → 換頁</span>
+          </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <div id="cardEditMode" class="hidden flex-1 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-400">✏️ 編輯本站研習介紹（自動暫存於瀏覽器）</h3>
+            <button onclick="toggleEditMode(false)" class="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-300">取消</button>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">標題</label>
+            <input id="editTitle" type="text" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">副標題</label>
+            <input id="editSub" type="text" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white" />
+          </div>
+          <div class="flex-1 flex flex-col">
+            <label class="text-[11px] text-slate-400 block mb-1">旅程故事與介紹</label>
+            <textarea id="editDesc" rows="3" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white flex-1"></textarea>
+          </div>
+          <div class="flex-1 flex flex-col">
+            <label class="text-[11px] text-slate-400 block mb-1">跨領域教學引導重點</label>
+            <textarea id="editFocus" rows="2" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white flex-1"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="saveStationEdit()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">儲存修改</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Slide Navigation Bar -->
+      <div class="absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 border-t border-white/10 px-4 flex items-center justify-between z-40">
+        <button onclick="prevStation()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">◀ 上一站</button>
+        <div class="flex-1 mx-4 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 6%"></div>
+        </div>
+        <button onclick="nextStation()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">下一站 ▶</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-4" onclick="closeLightbox(event)">
+    <button onclick="forceCloseLightbox()" class="absolute top-4 right-5 text-white text-3xl font-bold hover:text-amber-400 transition">&times;</button>
+    <div id="lightboxContent" class="max-w-6xl max-h-[90vh] flex flex-col items-center justify-center"></div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const CATEGORIES = {
+      dali: { label: '達利金三角', color: '#f59e0b' },
+      gaudi: { label: '高第異想世界', color: '#10b981' },
+      master: { label: '大師與歷史', color: '#3b82f6' },
+      music: { label: '音樂與表演', color: '#ec4899' },
+      soccer: { label: '世足賽狂熱', color: '#ef4444' }
+    };
+
+    const makePlaceholders = (label, count = 6) =>
+      Array.from({ length: count }, (_, i) => ({
+        type: 'image',
+        src: `https://picsum.photos/seed/${encodeURIComponent(label + '-' + i)}/900/700`,
+        caption: `${label} #${i + 1}`
+      }));
+
+    const DEFAULT_STATIONS = [
+      { id: 1, title: 'Montserrat 鋸齒山', sub: '第一站・加泰隆尼亞宗教聖地', cat: 'gaudi', lat: 41.5933, lng: 1.8377,
+        desc: '傳說中高第建造聖家堂的靈感來源！參訪黑面聖母像，感受奇岩峻嶺與百年修道院的神聖氛圍。',
+        focus: '美術：自然地貌與有機建築線條的轉化｜音樂：修道院男童合唱團的宗教聲響。',
+        media: makePlaceholders('montserrat', 6) },
+      { id: 2, title: 'Girona 赫羅納主教座堂', sub: '第二站・中世紀古城地標', cat: 'master', lat: 41.9875, lng: 2.8263,
+        desc: '漫步石板巷弄，仰望擁有世界最寬哥德式中殿的赫羅納主教座堂，層層階梯極具戲劇張力。',
+        focus: '美術：哥德式空間透視與光影層次｜表藝：歷史場景如何成為戲劇舞台。',
+        media: makePlaceholders('girona', 6) },
+      { id: 3, title: 'Gala 達利城堡 (Púbol)', sub: '第三站・達利金三角', cat: 'dali', lat: 42.0145, lng: 2.9830,
+        desc: '達利獻給繆思與妻子加拉的專屬城堡，內部充滿超現實的壁畫、長腳大象與私密美學。',
+        focus: '美術：超現實主義象徵符號與色彩情緒｜表藝：空間設計如何敘述愛情故事。',
+        media: makePlaceholders('pubol', 5) },
+      { id: 4, title: '達利故居 (Portlligat)', sub: '第四站・達利金三角', cat: 'dali', lat: 42.2932, lng: 3.2859,
+        desc: '坐落於地中海濱的小漁村卡達克斯，由多間漁屋拼接而成的奇幻迷宮與創作工作室。',
+        focus: '美術：生活場域與創作靈感的結合、鏡面與窗景構圖。',
+        media: makePlaceholders('portlligat', 6) },
+      { id: 5, title: '達利戲劇博物館 (Figueres)', sub: '第五站・達利金三角', cat: 'dali', lat: 42.2681, lng: 2.9595,
+        desc: '由舊劇院改造而成，本身就是一件巨大的超現實裝置藝術，顛覆傳統美術館觀展邏輯。',
+        focus: '美術：錯覺藝術與空間裝置｜表藝：將「觀展」變成一場沉浸式演出。',
+        media: makePlaceholders('figueres', 6) },
+      { id: 6, title: '奎爾公園 (Park Güell)', sub: '第六站・高第的異想世界', cat: 'gaudi', lat: 41.4145, lng: 2.1527,
+        desc: '色彩繽紛的碎瓷馬賽克拼貼（Trencadís）、波浪形座椅與仿樹幹柱廊，彷彿走進童話森林。',
+        focus: '美術：拼貼技法與色彩韻律感、有機曲線與自然共生。',
+        media: makePlaceholders('parkguell', 6) },
+      { id: 7, title: '維森斯之家 (Casa Vicens)', sub: '第七站・高第的第一間作品', cat: 'gaudi', lat: 41.4036, lng: 2.1506,
+        desc: '高第早期建築代表作，融合新摩爾風格與金盞花磁磚裝飾，展現奔放的青春創意。',
+        focus: '美術：幾何圖騰與異國文化元素（摩爾藝術）的跨文化融合。',
+        media: makePlaceholders('vicens', 5) },
+      { id: 8, title: '聖家堂 ＋ 佛朗明哥與吉他', sub: '第八站・建築交響與熱情舞步', cat: 'music', lat: 41.4036, lng: 2.1744,
+        desc: '走進聖家堂體驗彩繪玻璃灑落的光之森林；夜晚欣賞震撼人心的佛朗明哥舞與西班牙吉他演出。',
+        focus: '美術：光影色彩時間性｜音樂：吉他和聲與拍手切分節奏｜表藝：肢體張力與情感爆發。',
+        media: makePlaceholders('sagrada-flamenco', 6) },
+      { id: 9, title: '巴特婁之家 (Casa Batlló)', sub: '第九站・高第的異想世界', cat: 'gaudi', lat: 41.3917, lng: 2.1649,
+        desc: '以聖喬治屠龍傳說為靈感，骨骼狀陽台與鱗片屋頂打造出如夢似幻的海洋與神話空間。',
+        focus: '美術：敘事性建築設計｜表藝：空間如何具象化民間傳說故事。',
+        media: makePlaceholders('batllo', 5) },
+      { id: 10, title: '米拉之家 (Casa Milà)', sub: '第十站・高第的異想世界', cat: 'gaudi', lat: 41.3954, lng: 2.1619,
+        desc: '宛如海浪起伏的石造立面，以及頂樓充滿雕塑感的奇異煙囪群，展現無直線的建築哲學。',
+        focus: '美術：立體雕塑感與負空間運用、無承重牆結構美學。',
+        media: makePlaceholders('milahouse', 5) },
+      { id: 11, title: '巴塞隆納主教座堂 ＋ 親吻牆', sub: '第十一站・古城與當代拼貼', cat: 'master', lat: 41.3840, lng: 2.1762,
+        desc: '從莊嚴的哥德區主教座堂轉角遇見現代馬賽克攝影壁畫「親吻牆」，古今藝術在此對話。',
+        focus: '美術：微觀照片組成宏觀意象（馬賽克蒙太奇）的當代藝術手法。',
+        media: makePlaceholders('kisswall', 6) },
+      { id: 12, title: '畢卡索美術館', sub: '第十二站・向大師致敬', cat: 'master', lat: 41.3852, lng: 2.1809,
+        desc: '見證畢卡索從古典寫實少年時期，到藍色時期、粉紅時期與立體派解構的驚人演變。',
+        focus: '美術：從具象到抽象的風格演化、解構與重組的創意練習。',
+        media: makePlaceholders('picasso', 5) },
+      { id: 13, title: '加泰隆尼亞音樂廳 ＋ 茶花女', sub: '第十三站・音樂與歌劇饗宴', cat: 'music', lat: 41.3876, lng: 2.1753,
+        desc: '多梅內克設計的現代主義音樂殿堂，陽光透過倒吊彩色玻璃穹頂灑落，聆聽威爾第經典歌劇《茶花女》。',
+        focus: '音樂：歌劇詠嘆調與管弦樂編制｜美術：彩繪玻璃裝飾藝術｜表藝：聲音與戲劇情感結合。',
+        media: makePlaceholders('palau', 6) },
+      { id: 14, title: '米羅美術館', sub: '第十四站・詩意色彩與童趣', cat: 'master', lat: 41.3686, lng: 2.1599,
+        desc: '純白極簡的現代建築中，米羅以紅黃藍原色、星星、月亮與鳥類符號譜出自由的視覺詩篇。',
+        focus: '美術：純粹色彩、點線面符號語言與自動性繪畫。',
+        media: makePlaceholders('miro', 5) },
+      { id: 15, title: 'Montjuïc Castle 蒙特惠克城堡', sub: '第十五站・山海制高點', cat: 'master', lat: 41.3637, lng: 2.1659,
+        desc: '居高臨下俯瞰整個巴塞隆納港灣與市區，感受歷史要塞與地中海天際線的壯闊。',
+        focus: '美術：鳥瞰構圖與城市景觀美學、歷史場域的空間記憶。',
+        media: makePlaceholders('montjuic', 5) },
+      { id: 16, title: '巴塞隆納海生館', sub: '第十六站・流動光影生態', cat: 'gaudi', lat: 41.3769, lng: 2.1842,
+        desc: '穿越透明海底隧道，觀察海洋生物的律動與水波折射光影，呼應地中海城市的自然靈感。',
+        focus: '美術：動態光影與生物仿生設計｜音樂：水下環境音景與冥想節奏想像。',
+        media: makePlaceholders('aquarium', 5) },
+      { id: 17, title: '世足賽冠亞軍：西班牙 VS 阿根廷', sub: '特別站・西班牙奪冠狂熱！', cat: 'soccer', lat: 41.3809, lng: 2.1228,
+        desc: '西班牙奪下世界盃冠軍！整座城市化為紅黃色海洋，街頭歡呼、歌聲與舞蹈交織成最震撼的集體演出。',
+        focus: '表藝：群眾儀式感與集體身體律動｜音樂：應援歌聲、鼓聲與城市聲景的感染力。',
+        media: makePlaceholders('spain-win', 6) }
+    ];
+
+    let STATIONS = (() => {
+      try {
+        const saved = localStorage.getItem('spain_workshop_stations_v1');
+        return saved ? JSON.parse(saved) : DEFAULT_STATIONS;
+      } catch (e) {
+        return DEFAULT_STATIONS;
+      }
+    })();
+
+    let currentIdx = 0;
+    let activeFilter = 'all';
+    let cardVisible = true;
+    let map, markers = [];
+
+    // Spread across ~2/3+ of the screen as a lush background collage
+    const POLAROID_SLOTS = [
+      { left: '2%',  top: '11%', rot: -9, z: 10 },
+      { left: '24%', top: '8%',  rot: 6,  z: 12 },
+      { left: '46%', top: '12%', rot: -5, z: 11 },
+      { left: '4%',  top: '44%', rot: 8,  z: 14 },
+      { left: '27%', top: '39%', rot: -6, z: 15 },
+      { left: '48%', top: '48%', rot: 7,  z: 13 }
+    ];
+
+    function initMap() {
+      map = L.map('map').setView([41.78, 2.52], 9);
+      // Esri Dark Gray Base (No API Key, works on file:///)
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 16
+      }).addTo(map);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16
+      }).addTo(map);
+
+      const latlngs = STATIONS.map(s => [s.lat, s.lng]);
+      L.polyline(latlngs, {
+        color: '#f59e0b',
+        weight: 3,
+        opacity: 0.85,
+        dashArray: '6, 8'
+      }).addTo(map);
+
+      renderMarkers();
+      renderFilters();
+      renderSidebar();
+    }
+
+    function renderMarkers() {
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      STATIONS.forEach((s, idx) => {
+        if (activeFilter !== 'all' && s.cat !== activeFilter) return;
+        const cat = CATEGORIES[s.cat];
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="background:${cat.color}"><span>${s.id}</span></div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 30]
+        });
+        const marker = L.marker([s.lat, s.lng], { icon }).addTo(map);
+        marker.bindTooltip(`<b>${s.id}. ${s.title}</b>`, { direction: 'top', offset: [0, -26] });
+        marker.on('click', () => {
+          currentIdx = idx;
+          switchMode('slide');
+        });
+        markers.push(marker);
+      });
+    }
+
+    function renderFilters() {
+      const container = document.getElementById('filterChips');
+      const allBtn = `<button onclick="setFilter('all')" class="px-2 py-1 rounded text-[11px] font-semibold ${activeFilter==='all'?'bg-amber-500 text-slate-950':'bg-slate-800 text-slate-300'}">全部</button>`;
+      const catBtns = Object.entries(CATEGORIES).map(([key, val]) =>
+        `<button onclick="setFilter('${key}')" class="px-2 py-1 rounded text-[11px] font-semibold transition" style="${activeFilter===key?`background:${val.color};color:#fff`:'background:#1e293b;color:#cbd5e1'}">${val.label}</button>`
+      ).join('');
+      container.innerHTML = allBtn + catBtns;
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      renderFilters();
+      renderMarkers();
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('stationList');
+      list.innerHTML = STATIONS.map((s, idx) => {
+        if (activeFilter !== 'all' && s.cat !== activeFilter) return '';
+        const cat = CATEGORIES[s.cat];
+        return `
+          <div onclick="openStation(${idx})" class="p-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-700/80 border border-slate-700/60 cursor-pointer transition flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 text-white" style="background:${cat.color}">${s.id}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-100 truncate">${s.title}</p>
+              <p class="text-[11px] text-slate-400 truncate">${s.sub}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openStation(idx) {
+      currentIdx = idx;
+      switchMode('slide');
+    }
+
+    function switchMode(mode) {
+      const mapView = document.getElementById('mapView');
+      const slideView = document.getElementById('slideView');
+      const btnMap = document.getElementById('btnMapMode');
+      const btnSlide = document.getElementById('btnSlideMode');
+
+      if (mode === 'map') {
+        mapView.classList.remove('hidden');
+        slideView.classList.add('hidden');
+        btnMap.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition';
+        btnSlide.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+        setTimeout(() => map.invalidateSize(), 150);
+      } else {
+        mapView.classList.add('hidden');
+        slideView.classList.remove('hidden');
+        btnSlide.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition';
+        btnMap.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+        toggleEditMode(false);
+        renderSlide();
+      }
+    }
+
+    function renderSlide(randomize = false) {
+      const s = STATIONS[currentIdx];
+      const cat = CATEGORIES[s.cat];
+
+      document.getElementById('slideCategoryBadge').textContent = cat.label;
+      document.getElementById('slideCategoryBadge').style.background = cat.color;
+      document.getElementById('slideCounter').textContent = `${s.id} / ${STATIONS.length}`;
+      document.getElementById('slideSubTitle').textContent = s.sub;
+      document.getElementById('slideTitle').textContent = `${s.id}. ${s.title}`;
+      document.getElementById('slideDesc').textContent = s.desc;
+      document.getElementById('slideFocus').textContent = s.focus;
+      document.getElementById('progressBar').style.width = `${((currentIdx + 1) / STATIONS.length) * 100}%`;
+
+      const stage = document.getElementById('polaroidStage');
+      const items = s.media.slice(0, 6);
+      stage.innerHTML = items.map((m, i) => {
+        const slot = POLAROID_SLOTS[i % POLAROID_SLOTS.length];
+        const rot = randomize ? Math.floor(Math.random() * 22 - 11) : slot.rot;
+        const left = randomize ? `${Math.floor(Math.random() * 48 + 2)}%` : slot.left;
+        const top = randomize ? `${Math.floor(Math.random() * 42 + 9)}%` : slot.top;
+        return `
+          <div class="polaroid-card" onclick="openLightbox(${i})"
+               style="left:${left}; top:${top}; transform:rotate(${rot}deg); z-index:${slot.z + (randomize ? i : 0)};">
+            ${m.type === 'video'
+              ? `<video src="${m.src}" muted loop autoplay playsinline></video>`
+              : `<img src="${m.src}" alt="${m.caption || s.title}" loading="lazy" />`
+            }
+            <div class="polaroid-caption">${m.type === 'video' ? '🎬 ' : ''}${m.caption || s.title}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function shufflePolaroids() {
+      renderSlide(true);
+    }
+
+    function toggleInfoCard() {
+      cardVisible = !cardVisible;
+      const card = document.getElementById('infoCard');
+      const btn = document.getElementById('btnToggleCard');
+      if (cardVisible) {
+        card.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+        btn.textContent = '👁️ 隱藏文字卡';
+      } else {
+        card.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        btn.textContent = '👁️ 顯示文字卡';
+      }
+    }
+
+    function toggleEditMode(editing) {
+      const readEl = document.getElementById('cardReadMode');
+      const editEl = document.getElementById('cardEditMode');
+      if (editing) {
+        const s = STATIONS[currentIdx];
+        document.getElementById('editTitle').value = s.title;
+        document.getElementById('editSub').value = s.sub;
+        document.getElementById('editDesc').value = s.desc;
+        document.getElementById('editFocus').value = s.focus;
+        readEl.classList.add('hidden');
+        editEl.classList.remove('hidden');
+      } else {
+        readEl.classList.remove('hidden');
+        editEl.classList.add('hidden');
+      }
+    }
+
+    function saveStationEdit() {
+      const s = STATIONS[currentIdx];
+      s.title = document.getElementById('editTitle').value.trim() || s.title;
+      s.sub = document.getElementById('editSub').value.trim() || s.sub;
+      s.desc = document.getElementById('editDesc').value.trim() || s.desc;
+      s.focus = document.getElementById('editFocus').value.trim() || s.focus;
+      try {
+        localStorage.setItem('spain_workshop_stations_v1', JSON.stringify(STATIONS));
+      } catch (e) {}
+      renderSidebar();
+      renderSlide();
+      toggleEditMode(false);
+    }
+
+    function exportDataJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(STATIONS, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = "spain_stations_edited.json";
+      a.click();
+    }
+
+    function prevStation() {
+      currentIdx = (currentIdx - 1 + STATIONS.length) % STATIONS.length;
+      toggleEditMode(false);
+      renderSlide();
+    }
+
+    function nextStation() {
+      currentIdx = (currentIdx + 1) % STATIONS.length;
+      toggleEditMode(false);
+      renderSlide();
+    }
+
+    function openLightbox(mediaIdx) {
+      const m = STATIONS[currentIdx].media[mediaIdx];
+      const lb = document.getElementById('lightbox');
+      const content = document.getElementById('lightboxContent');
+      content.innerHTML = m.type === 'video'
+        ? `<video src="${m.src}" controls autoplay class="max-h-[82vh] max-w-full rounded-xl shadow-2xl"></video>`
+        : `<img src="${m.src}" class="max-h-[82vh] max-w-full rounded-xl shadow-2xl object-contain border-4 border-amber-100" />`;
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === 'lightbox') forceCloseLightbox();
+    }
+
+    function forceCloseLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+      document.getElementById('lightboxContent').innerHTML = '';
+    }
+
+    function handleLocalUpload(event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+      STATIONS[currentIdx].media = files.map(file => ({
+        type: file.type.startsWith('video/') ? 'video' : 'image',
+        src: URL.createObjectURL(file),
+        caption: file.name
+      }));
+      renderSlide();
+      event.target.value = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const slideVisible = !document.getElementById('slideView').classList.contains('hidden');
+      const lbVisible = !document.getElementById('lightbox').classList.contains('hidden');
+      const editing = !document.getElementById('cardEditMode').classList.contains('hidden');
+      if (e.key === 'Escape' && lbVisible) forceCloseLightbox();
+      if (slideVisible && !lbVisible && !editing) {
+        if (e.key === 'ArrowRight') nextStation();
+        if (e.key === 'ArrowLeft') prevStation();
+      }
+    });
+
+    initMap();
+  </script>
+</body>
+</html>
