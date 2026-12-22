@@ -12,9 +12,8 @@
   <!-- Leaflet (區域地圖模式) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- 匯出截圖 / PDF 用 -->
+  <!-- 匯出截圖用 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     /* Leaflet 地圖免費深色濾鏡 */
@@ -135,6 +134,40 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 3px; }
+
+    /* ===== 專屬列印 / 另存 PDF 樣式（保留 Google Drive 照片與置中文字卡）===== */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    @media print {
+      body, html {
+        height: 100% !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      /* 隱藏頂部導覽列與所有按鈕，只留純淨的簡報畫面 */
+      header,
+      #nbTopControls,
+      #nbMembersBar,
+      #nbBottomBar,
+      .polaroid-card button {
+        display: none !important;
+      }
+      #notebookView {
+        display: block !important;
+        width: 100vw !important;
+        height: 100vh !important;
+      }
+      #infoCard {
+        position: fixed !important;
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        background: rgba(15, 23, 42, 0.92) !important;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen">
@@ -1004,8 +1037,13 @@
       } else alert(json.message || '刪除失敗');
     }
 
-    // 匯出當下簡報畫面（截圖 PNG 或 PDF）
+    // 匯出當下簡報畫面（PDF 直接呼叫瀏覽器原生列印保留照片與文字）
     async function exportCurrentSlide(format = 'png') {
+      if (format === 'pdf') {
+        window.print();
+        return;
+      }
+
       const target = document.getElementById('notebookView');
       const page = currentPages[currentPageIdx];
       const fileName = `${page?.order || currentPageIdx + 1}_${(page?.title || 'slide').replace(/[\\/:*?"<>|]/g, '_')}`;
@@ -1025,22 +1063,12 @@
           scale: 2
         });
         const imgData = canvas.toDataURL('image/png');
-
-        if (format === 'png') {
-          const a = document.createElement('a');
-          a.href = imgData;
-          a.download = `${fileName}.png`;
-          a.click();
-        } else {
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-          const pdfW = pdf.internal.pageSize.getWidth();
-          const pdfH = pdf.internal.pageSize.getHeight();
-          pdf.addImage(imgData, 'PNG', 0, 0, pdfW, pdfH);
-          pdf.save(`${fileName}.pdf`);
-        }
+        const a = document.createElement('a');
+        a.href = imgData;
+        a.download = `${fileName}.png`;
+        a.click();
       } catch (err) {
-        alert('匯出時發生錯誤（可能是部分外部圖片限制跨域截圖）：' + err.message);
+        alert('匯出截圖失敗（Google Drive 圖片有跨域限制），建議改用「📑 匯出 PDF」或 Windows 的 Win + Shift + S 截圖。');
       } finally {
         if (topControls) topControls.style.visibility = 'visible';
         if (membersBar) membersBar.style.visibility = 'visible';
