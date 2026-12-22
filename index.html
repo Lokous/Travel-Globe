@@ -130,6 +130,10 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 3px; }
+    /* Leaflet 地圖免費深色濾鏡 */
+      #regionMap .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen">
@@ -639,10 +643,10 @@
     function renderRegionMap() {
       if (!regionMap) {
         regionMap = L.map('regionMap', { zoomControl: true }).setView([41.4, 2.17], 9);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
           maxZoom: 19
-        }).addTo(regionMap);
+         }).addTo(regionMap);
       }
 
       regionMarkers.forEach(m => regionMap.removeLayer(m));
