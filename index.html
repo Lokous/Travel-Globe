@@ -12,8 +12,15 @@
   <!-- Leaflet (區域地圖模式) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- 匯出截圖 / PDF 用 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; }
+    /* Leaflet 地圖免費深色濾鏡 */
+    #regionMap .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
     body, html {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
       font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
@@ -47,7 +54,7 @@
       color: #fde047;
     }
 
-    /* 拍立得散落疊加牆 */
+    /* 拍立得全版散落牆 */
     .polaroid-stage {
       position: relative; width: 100%; height: 100%;
       background: radial-gradient(circle at 35% 45%, #1e293b 0%, #090e1a 100%);
@@ -60,15 +67,15 @@
       box-shadow: 0 18px 42px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.35);
       cursor: zoom-in;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-      width: 320px; max-width: 30vw;
+      width: 280px; max-width: 38vw;
     }
     .polaroid-card:hover {
-      transform: rotate(0deg) scale(1.18) !important;
-      z-index: 80 !important;
+      transform: rotate(0deg) scale(1.16) !important;
+      z-index: 40 !important; /* 最高 40，確保永遠在置中文字卡 (z-50) 下方 */
       box-shadow: 0 28px 65px rgba(0,0,0,0.85);
     }
     .polaroid-card img, .polaroid-card iframe {
-      width: 100%; height: 220px; object-fit: cover; display: block;
+      width: 100%; height: 200px; object-fit: cover; display: block;
       background: #0f172a; border: 1px solid rgba(0,0,0,0.12);
     }
     .polaroid-caption {
@@ -77,13 +84,13 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
     }
 
-    /* 右下毛玻璃資訊卡 */
+    /* 置中毛玻璃資訊卡 */
     .glass-card {
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.2);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
     }
 
     /* Leaflet 自訂編號圖釘 */
@@ -102,9 +109,7 @@
       0%, 100% { transform: translateY(0) rotate(-6deg); }
       50% { transform: translateY(-10px) rotate(6deg); }
     }
-    .traveler-avatar {
-      animation: walkBounce 0.55s infinite ease-in-out;
-    }
+    .traveler-avatar { animation: walkBounce 0.55s infinite ease-in-out; }
     #travelOverlay {
       background: rgba(6, 9, 19, 0.72);
       backdrop-filter: blur(6px);
@@ -130,43 +135,39 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 3px; }
-    /* Leaflet 地圖免費深色濾鏡 */
-      #regionMap .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
-    }
   </style>
 </head>
 <body class="flex flex-col h-screen">
 
-  <!-- 頂部導覽列 -->
-  <header class="h-14 px-4 flex items-center justify-between bg-slate-900/95 border-b border-slate-700/80 z-50 shrink-0">
-    <div class="flex items-center gap-2.5 cursor-pointer" onclick="showView('globe')">
+  <!-- 頂部導覽列（手機版自動精簡排版避免擠成直排） -->
+  <header class="min-h-[3.5rem] px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 bg-slate-900/95 border-b border-slate-700/80 z-[60] shrink-0">
+    <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="showView('globe')">
       <span class="text-xl">🌍</span>
-      <div>
+      <div class="hidden sm:block">
         <h1 class="text-sm sm:text-base font-bold tracking-wide text-amber-400">世界旅行星球儀</h1>
-        <p class="text-[11px] text-slate-400 hidden sm:block">迷霧 3D 地球儀 × 區域地圖 × 多人協作拍立得手帳</p>
+        <p class="text-[11px] text-slate-400">迷霧 3D 地球儀 × 區域地圖 × 多人協作拍立得手帳</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
       <!-- 進入主題後顯示的雙模式切換 -->
       <div id="modeSwitchGroup" class="hidden flex items-center bg-slate-800 rounded-lg p-0.5 border border-white/10">
-        <button id="btnModeMap" onclick="switchNotebookMode('map')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950 transition">🗺️ 地圖模式</button>
-        <button id="btnModeSlide" onclick="switchNotebookMode('slide')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">🎞️ 簡報模式</button>
+        <button id="btnModeMap" onclick="switchNotebookMode('map')" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500 text-slate-950 transition whitespace-nowrap">🗺️ 地圖</button>
+        <button id="btnModeSlide" onclick="switchNotebookMode('slide')" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">🎞️ 簡報</button>
       </div>
 
-      <button onclick="openModal('addTripModal')" id="btnAddTrip" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white transition">
-        ➕ 新增主題
+      <button onclick="openModal('addTripModal')" id="btnAddTrip" class="hidden px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white transition whitespace-nowrap">
+        ➕ 主題
       </button>
-      <button onclick="openModal('profileModal')" id="btnProfile" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-100 flex items-center gap-1.5 transition">
+      <button onclick="openModal('profileModal')" id="btnProfile" class="hidden px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-100 flex items-center gap-1 transition whitespace-nowrap">
         <img id="myNavAvatar" class="w-5 h-5 rounded-full object-cover border border-amber-400" src="" alt="" />
-        <span id="myNavName">個人設定</span>
+        <span id="myNavName" class="hidden sm:inline">個人設定</span>
       </button>
-      <button onclick="openModal('loginModal')" id="btnLogin" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-        🔐 協作登入
+      <button onclick="openModal('loginModal')" id="btnLogin" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition whitespace-nowrap">
+        🔐 登入
       </button>
-      <button onclick="showView('globe')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-        🌍 回地球儀
+      <button onclick="showView('globe')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap">
+        🌍 首頁
       </button>
     </div>
   </header>
@@ -226,48 +227,54 @@
       <div id="polaroidStage" class="polaroid-stage"></div>
 
       <!-- 左上角控制列 -->
-      <div class="absolute top-4 left-4 z-40 flex flex-wrap items-center gap-2">
-        <span id="nbTripBadge" class="px-3 py-1 rounded-full text-xs font-bold shadow-lg bg-amber-500 text-slate-950"></span>
-        <span id="nbCounter" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
-        <label id="btnUploadMedia" class="hidden cursor-pointer px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-lg transition">
+      <div id="nbTopControls" class="absolute top-3 left-3 right-3 sm:right-auto z-[55] flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <span id="nbTripBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow-lg bg-amber-500 text-slate-950"></span>
+        <span id="nbCounter" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
+        <label id="btnUploadMedia" class="hidden cursor-pointer px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-lg transition">
           📸 上傳照片/影片
           <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleCloudUpload(event)" />
         </label>
-        <button id="btnAddPage" onclick="openModal('addPageModal')" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-sky-600/90 hover:bg-sky-500 text-white shadow-lg transition">
+        <button id="btnAddPage" onclick="openModal('addPageModal')" class="hidden px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-sky-600/90 hover:bg-sky-500 text-white shadow-lg transition">
           📄 新增頁面
         </button>
-        <button onclick="shufflePolaroids()" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-amber-300 transition">
+        <button onclick="shufflePolaroids()" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-amber-300 transition">
           🔀 重新散落
         </button>
-        <button onclick="toggleInfoCard()" id="btnToggleCard" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 transition">
+        <button onclick="toggleInfoCard()" id="btnToggleCard" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 transition">
           👁️ 隱藏文字卡
+        </button>
+        <button onclick="exportCurrentSlide('png')" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow-lg transition">
+          📷 匯出截圖
+        </button>
+        <button onclick="exportCurrentSlide('pdf')" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white shadow-lg transition">
+          📑 匯出 PDF
         </button>
       </div>
 
-      <!-- 右上角：該趟旅程專屬協作成員頭像徽章 -->
-      <div id="nbMembersBar" class="absolute top-4 right-4 z-40 flex items-center gap-1.5 glass-card rounded-full px-3 py-1.5"></div>
+      <!-- 右上角：該趟旅程專屬協作成員頭像徽章（手機版下移避開按鈕） -->
+      <div id="nbMembersBar" class="absolute top-20 right-3 sm:top-3 sm:right-3 z-[55] flex items-center gap-1.5 glass-card rounded-full px-2.5 py-1"></div>
 
-      <!-- 右下角毛玻璃文字卡 -->
-      <div id="infoCard" class="glass-card absolute right-4 bottom-16 z-30 w-[92%] md:w-[44%] h-[56vh] rounded-2xl p-6 flex flex-col justify-between overflow-y-auto transition-all duration-300">
+      <!-- 正中間置中毛玻璃文字卡 (z-50 永遠浮在照片上方) -->
+      <div id="infoCard" class="glass-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90vw] md:w-[70vw] h-[64vh] rounded-2xl p-5 sm:p-8 flex flex-col justify-between overflow-y-auto transition-all duration-300">
         <!-- 瀏覽模式 -->
         <div id="cardReadMode" class="flex-1 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2 mb-3">
               <div>
                 <p id="nbSub" class="text-xs font-semibold tracking-wider text-amber-400 uppercase"></p>
-                <h2 id="nbTitle" class="text-2xl font-extrabold text-white leading-tight mt-1"></h2>
+                <h2 id="nbTitle" class="text-xl sm:text-2xl font-extrabold text-white leading-tight mt-1"></h2>
               </div>
               <button id="btnEditPage" onclick="toggleEditMode(true)" class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-300 font-semibold shrink-0 transition">
                 ✏️ 編輯
               </button>
             </div>
-            <p id="nbDesc" class="text-base text-slate-100 leading-relaxed mb-4"></p>
+            <p id="nbDesc" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-4"></p>
             <div class="bg-white/5 border border-white/15 rounded-xl p-4">
               <p class="text-xs font-bold text-amber-300 mb-1.5">💡 跨領域教學引導重點</p>
-              <p id="nbFocus" class="text-sm text-slate-200 leading-relaxed"></p>
+              <p id="nbFocus" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
             <span>拍立得邊框顏色／花色代表上傳該照片的成員</span>
             <span>鍵盤 ← / → 換頁</span>
           </div>
@@ -291,7 +298,7 @@
       </div>
 
       <!-- 底部翻頁列 -->
-      <div class="absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 border-t border-white/10 px-4 flex items-center justify-between z-40">
+      <div id="nbBottomBar" class="absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 border-t border-white/10 px-4 flex items-center justify-between z-[55]">
         <button onclick="prevPage()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">◀ 上一頁</button>
         <div class="flex-1 mx-4 h-1.5 bg-slate-800 rounded-full overflow-hidden">
           <div id="progressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 10%"></div>
@@ -416,13 +423,18 @@
       { id: 'starry',  label: '星空深藍' }
     ];
 
+    // 全版四面八方散落座標（避開底部翻頁列）
     const POLAROID_SLOTS = [
-      { left: '2%',  top: '12%', rot: -9, z: 10 },
-      { left: '23%', top: '9%',  rot: 6,  z: 12 },
-      { left: '44%', top: '13%', rot: -5, z: 11 },
-      { left: '4%',  top: '44%', rot: 8,  z: 14 },
-      { left: '26%', top: '40%', rot: -6, z: 15 },
-      { left: '47%', top: '46%', rot: 7,  z: 13 }
+      { left: '2%',  top: '10%', rot: -10, z: 10 },
+      { left: '24%', top: '8%',  rot: 5,   z: 11 },
+      { left: '50%', top: '9%',  rot: -6,  z: 12 },
+      { left: '72%', top: '11%', rot: 9,   z: 13 },
+      { left: '1%',  top: '38%', rot: 7,   z: 14 },
+      { left: '73%', top: '39%', rot: -8,  z: 15 },
+      { left: '3%',  top: '61%', rot: -5,  z: 16 },
+      { left: '26%', top: '63%', rot: 6,   z: 17 },
+      { left: '52%', top: '62%', rot: -7,  z: 18 },
+      { left: '72%', top: '60%', rot: 8,   z: 19 }
     ];
 
     let DB = { users: [], trips: [], tripMembers: [], pages: [], media: [] };
@@ -520,7 +532,7 @@
     function renderTripQuickList() {
       const box = document.getElementById('tripQuickList');
       if (!DB.trips.length) {
-        box.innerHTML = `<p class="text-slate-400">尚未建立任何主題，請先登入後點擊「➕ 新增主題」。</p>`;
+        box.innerHTML = `<p class="text-slate-400">尚未建立任何主題，請先登入後點擊「➕ 主題」。</p>`;
         return;
       }
       box.innerHTML = DB.trips.map(t => {
@@ -584,11 +596,11 @@
       document.getElementById('modeSwitchGroup').classList.toggle('hidden', v === 'globe');
 
       document.getElementById('btnModeMap').className = v === 'map'
-        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950 transition'
-        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+        ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500 text-slate-950 transition whitespace-nowrap'
+        : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white transition whitespace-nowrap';
       document.getElementById('btnModeSlide').className = v === 'notebook'
-        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950 transition'
-        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+        ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500 text-slate-950 transition whitespace-nowrap'
+        : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white transition whitespace-nowrap';
 
       if (v === 'map' && regionMap) setTimeout(() => regionMap.invalidateSize(), 120);
     }
@@ -646,7 +658,7 @@
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap contributors',
           maxZoom: 19
-         }).addTo(regionMap);
+        }).addTo(regionMap);
       }
 
       regionMarkers.forEach(m => regionMap.removeLayer(m));
@@ -691,7 +703,7 @@
         `<span class="text-[11px] text-slate-400 mr-1 cursor-pointer ${!filterOwnerId ? 'text-amber-400 font-bold' : ''}" onclick="setOwnerFilter(null)">全部</span>` +
         members.map(m => `
           <div onclick="setOwnerFilter('${m.user_id}')" class="cursor-pointer rounded-full p-0.5 ${filterOwnerId === m.user_id ? 'ring-2 ring-amber-400 scale-110' : 'opacity-90 hover:opacity-100'} transition">
-            ${renderMiniAvatar(m, 'w-7 h-7')}
+            ${renderMiniAvatar(m, 'w-6 h-6 sm:w-7 sm:h-7')}
           </div>
         `).join('');
     }
@@ -735,18 +747,19 @@
         const frameClass = `frame-${String(owner.frame_style || 'white').toLowerCase()}`;
         const canDeleteMedia = currentUser && (currentUser.is_admin || currentUser.user_id === m.owner_id);
         const slot = POLAROID_SLOTS[i % POLAROID_SLOTS.length];
-        const shiftX = i >= 6 ? ((i % 3) * 4 - 4) : 0;
-        const shiftY = i >= 6 ? ((i % 2) * 5 - 2) : 0;
-        const rot = randomize ? Math.floor(Math.random() * 22 - 11) : slot.rot + (i >= 6 ? (i % 2 === 0 ? 5 : -5) : 0);
-        const left = randomize ? `${Math.floor(Math.random() * 48 + 2)}%` : `calc(${slot.left} + ${shiftX}%)`;
-        const top = randomize ? `${Math.floor(Math.random() * 42 + 9)}%` : `calc(${slot.top} + ${shiftY}%)`;
+        const shiftX = i >= 10 ? ((i % 3) * 3 - 3) : 0;
+        const shiftY = i >= 10 ? ((i % 2) * 4 - 2) : 0;
+        const rot = randomize ? Math.floor(Math.random() * 22 - 11) : slot.rot + (i >= 10 ? (i % 2 === 0 ? 4 : -4) : 0);
+        const left = randomize ? `${Math.floor(Math.random() * 72 + 2)}%` : `calc(${slot.left} + ${shiftX}%)`;
+        const top = randomize ? `${Math.floor(Math.random() * 58 + 8)}%` : `calc(${slot.top} + ${shiftY}%)`;
+        const safeZ = Math.min(35, slot.z + i); // 層級鎖在 35 以下，永遠低於置中文字卡 (z-50)
 
         return `
           <div class="polaroid-card ${frameClass}" onclick="openLightbox('${m.src}','${m.type}','${String(owner.frame_style || 'white').toLowerCase()}')"
-               style="left:${left}; top:${top}; transform:rotate(${rot}deg); z-index:${slot.z + i};">
+               style="left:${left}; top:${top}; transform:rotate(${rot}deg); z-index:${safeZ};">
             ${canDeleteMedia
               ? `<button onclick="event.stopPropagation(); deleteMediaItem('${m.media_id}')" title="刪除此照片/影片"
-                   class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg flex items-center justify-center z-50">×</button>`
+                   class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg flex items-center justify-center z-40">×</button>`
               : ''}
             ${m.type === 'video'
               ? `<iframe src="${m.src}" allow="autoplay"></iframe>`
@@ -989,6 +1002,50 @@
         toggleEditMode(false);
         renderNotebookPage();
       } else alert(json.message || '刪除失敗');
+    }
+
+    // 匯出當下簡報畫面（截圖 PNG 或 PDF）
+    async function exportCurrentSlide(format = 'png') {
+      const target = document.getElementById('notebookView');
+      const page = currentPages[currentPageIdx];
+      const fileName = `${page?.order || currentPageIdx + 1}_${(page?.title || 'slide').replace(/[\\/:*?"<>|]/g, '_')}`;
+
+      const topControls = document.getElementById('nbTopControls');
+      const membersBar = document.getElementById('nbMembersBar');
+      const bottomBar = document.getElementById('nbBottomBar');
+      if (topControls) topControls.style.visibility = 'hidden';
+      if (membersBar) membersBar.style.visibility = 'hidden';
+      if (bottomBar) bottomBar.style.visibility = 'hidden';
+
+      try {
+        const canvas = await html2canvas(target, {
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#090e1a',
+          scale: 2
+        });
+        const imgData = canvas.toDataURL('image/png');
+
+        if (format === 'png') {
+          const a = document.createElement('a');
+          a.href = imgData;
+          a.download = `${fileName}.png`;
+          a.click();
+        } else {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+          const pdfW = pdf.internal.pageSize.getWidth();
+          const pdfH = pdf.internal.pageSize.getHeight();
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfW, pdfH);
+          pdf.save(`${fileName}.pdf`);
+        }
+      } catch (err) {
+        alert('匯出時發生錯誤（可能是部分外部圖片限制跨域截圖）：' + err.message);
+      } finally {
+        if (topControls) topControls.style.visibility = 'visible';
+        if (membersBar) membersBar.style.visibility = 'visible';
+        if (bottomBar) bottomBar.style.visibility = 'visible';
+      }
     }
 
     function fileToBase64(file) {
