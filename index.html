@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界旅行星球儀 — 迷霧地球儀 × 多人協作旅遊手帳</title>
+  <title>世界旅行星球儀 — 迷霧地球儀 × 地圖導覽 × 多人協作旅遊手帳</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Globe.gl & TopoJSON (3D 迷霧地球儀) -->
   <script src="https://unpkg.com/globe.gl"></script>
   <script src="https://unpkg.com/topojson-client@3"></script>
+  <!-- Leaflet (區域地圖模式) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     * { box-sizing: border-box; }
     body, html {
@@ -83,6 +86,17 @@
       box-shadow: 0 20px 60px rgba(0,0,0,0.65);
     }
 
+    /* Leaflet 自訂編號圖釘 */
+    .custom-pin {
+      width: 30px; height: 30px; border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg); border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6); cursor: pointer;
+    }
+    .custom-pin span {
+      transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 12px;
+    }
+
     /* 旅人小隊出發動畫 */
     @keyframes walkBounce {
       0%, 100% { transform: translateY(0) rotate(-6deg); }
@@ -96,7 +110,7 @@
       backdrop-filter: blur(6px);
     }
 
-    /* 3D 地球儀上的發光圖釘 */
+    /* 3D 地球儀發光圖釘 */
     .globe-pin {
       display: flex; flex-direction: column; align-items: center;
       cursor: pointer; pointer-events: auto;
@@ -126,11 +140,17 @@
       <span class="text-xl">🌍</span>
       <div>
         <h1 class="text-sm sm:text-base font-bold tracking-wide text-amber-400">世界旅行星球儀</h1>
-        <p class="text-[11px] text-slate-400 hidden sm:block">迷霧 3D 地球儀 × 多人協作拍立得旅遊手帳</p>
+        <p class="text-[11px] text-slate-400 hidden sm:block">迷霧 3D 地球儀 × 區域地圖 × 多人協作拍立得手帳</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
+      <!-- 進入主題後顯示的雙模式切換 -->
+      <div id="modeSwitchGroup" class="hidden flex items-center bg-slate-800 rounded-lg p-0.5 border border-white/10">
+        <button id="btnModeMap" onclick="switchNotebookMode('map')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950 transition">🗺️ 地圖模式</button>
+        <button id="btnModeSlide" onclick="switchNotebookMode('slide')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">🎞️ 簡報模式</button>
+      </div>
+
       <button onclick="openModal('addTripModal')" id="btnAddTrip" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white transition">
         ➕ 新增主題
       </button>
@@ -154,7 +174,6 @@
     <div id="globeView" class="w-full h-full relative bg-[#060913]">
       <div id="globeViz" class="w-full h-full"></div>
 
-      <!-- 左下角主題快速清單 -->
       <div class="absolute left-4 bottom-4 z-30 w-72 max-h-[45vh] overflow-y-auto glass-card rounded-2xl p-3.5">
         <p class="text-xs font-bold text-amber-400 mb-2">✨ 已探索的旅行主題（點擊小隊出發）</p>
         <div id="tripQuickList" class="space-y-1.5 text-xs text-slate-300">
@@ -162,7 +181,6 @@
         </div>
       </div>
 
-      <!-- 右下角迷霧圖例 -->
       <div class="hidden sm:flex absolute right-4 bottom-4 z-30 glass-card rounded-xl px-3.5 py-2 items-center gap-3 text-[11px] text-slate-300">
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-400/80 inline-block"></span> 已探索（點亮）</span>
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-400/35 inline-block border border-slate-500"></span> 未探索（迷霧）</span>
@@ -173,13 +191,11 @@
     <div id="travelOverlay" class="hidden fixed inset-0 z-[90] flex-col items-center justify-center p-6">
       <p id="travelHeadline" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mb-8 tracking-wide text-center"></p>
       <div class="relative w-full max-w-2xl h-28 flex items-center justify-between px-4">
-        <!-- 虛線航線 -->
         <div class="absolute left-12 right-12 top-1/2 border-t-4 border-dashed border-amber-400/80"></div>
         <div class="z-10 flex flex-col items-center">
           <span class="text-2xl">📍</span>
           <span class="text-xs font-bold mt-1 bg-slate-900/90 px-2 py-0.5 rounded">台中</span>
         </div>
-        <!-- 動態小隊容器 -->
         <div id="travelSquad" class="absolute left-14 top-1/2 -translate-y-1/2 flex items-center gap-2 z-20 transition-all duration-[1800ms] ease-in-out"></div>
         <div class="z-10 flex flex-col items-center">
           <span class="text-2xl">✈️</span>
@@ -188,7 +204,20 @@
       </div>
     </div>
 
-    <!-- VIEW 2: 拍立得旅遊手帳＆簡報投影 -->
+    <!-- VIEW 2: 區域地圖模式 (Leaflet + 主題分類篩選) -->
+    <div id="mapView" class="hidden w-full h-full relative">
+      <div id="regionMap" class="w-full h-full z-10"></div>
+
+      <div class="absolute top-4 left-4 z-30 glass-card rounded-2xl p-3 flex flex-col gap-2 max-w-[90vw]">
+        <div class="flex items-center gap-2">
+          <span id="mapTripBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950"></span>
+          <span class="text-xs text-slate-300">點擊圖釘進入協作簡報</span>
+        </div>
+        <div id="mapFilterBar" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: 拍立得旅遊手帳＆多人協作簡報模式 -->
     <div id="notebookView" class="hidden w-full h-full relative">
       <div id="polaroidStage" class="polaroid-stage"></div>
 
@@ -198,7 +227,7 @@
         <span id="nbCounter" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
         <label id="btnUploadMedia" class="hidden cursor-pointer px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-lg transition">
           📸 上傳照片/影片
-          <input type="file" accept="image/*,video/*" class="hidden" onchange="handleCloudUpload(event)" />
+          <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleCloudUpload(event)" />
         </label>
         <button id="btnAddPage" onclick="openModal('addPageModal')" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-sky-600/90 hover:bg-sky-500 text-white shadow-lg transition">
           📄 新增頁面
@@ -211,7 +240,7 @@
         </button>
       </div>
 
-      <!-- 右上角：該趟旅程專屬協作成員頭像徽章 (點擊可篩選誰拍的照片) -->
+      <!-- 右上角：該趟旅程專屬協作成員頭像徽章 -->
       <div id="nbMembersBar" class="absolute top-4 right-4 z-40 flex items-center gap-1.5 glass-card rounded-full px-3 py-1.5"></div>
 
       <!-- 右下角毛玻璃文字卡 -->
@@ -240,7 +269,7 @@
           </div>
         </div>
 
-        <!-- 編輯模式 -->
+        <!-- 編輯模式（含刪除此頁） -->
         <div id="cardEditMode" class="hidden flex-1 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-amber-400">✏️ 編輯本頁（直接同步至 Google Sheets）</h3>
@@ -250,7 +279,8 @@
           <input id="editSub" type="text" placeholder="副標題" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white" />
           <textarea id="editDesc" rows="3" placeholder="旅遊故事與介紹" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white flex-1"></textarea>
           <textarea id="editFocus" rows="2" placeholder="跨領域教學引導重點" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white flex-1"></textarea>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-between">
+            <button onclick="deleteCurrentPage()" class="px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-bold transition">🗑️ 刪除此頁</button>
             <button id="btnSavePage" onclick="savePageEdit()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">儲存並同步雲端</button>
           </div>
         </div>
@@ -339,6 +369,12 @@
           <option value="slide">純簡介簡報頁（如達利／高第／畢卡索簡介）</option>
           <option value="station">地圖站點頁</option>
         </select>
+        <select id="newPageCat" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white">
+          <option value="master">藝術大師／其他</option>
+          <option value="gaudi">高第建築</option>
+          <option value="dali">達利超現實</option>
+          <option value="music">音樂與表藝</option>
+        </select>
         <input id="newPageTitle" placeholder="頁面標題" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <input id="newPageSub" placeholder="副標題" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <textarea id="newPageDesc" rows="2" placeholder="旅遊故事／人物簡介" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white"></textarea>
@@ -353,19 +389,27 @@
 
   <script>
     // =========================================================================
-    // ★ 請在這裡貼上您剛才部署好的 Google Apps Script 網頁應用程式網址（/exec 結尾）
+    // ★ 請在這裡貼上您部署好的 Google Apps Script 網頁應用程式網址（/exec 結尾）
     // =========================================================================
     const GAS_URL = 'https://script.google.com/macros/s/AKfycby1_DQ-_Nd7w15m93Put9O1c6GtFwjDEpOUJBjFhM9RARhlDpL3SmqqH4W3UKM6TC9y/exec';
 
+    const CATEGORIES = {
+      all:    { label: '全部主題', color: '#f59e0b' },
+      gaudi:  { label: '高第建築', color: '#10b981' },
+      dali:   { label: '達利超現實', color: '#ec4899' },
+      music:  { label: '音樂與表藝', color: '#8b5cf6' },
+      master: { label: '藝術大師／其他', color: '#0ea5e9' }
+    };
+
     const FRAME_STYLES = [
-      { id: 'white', label: '經典白' },
-      { id: 'cream', label: '奶油黃' },
-      { id: 'red', label: '熱戀紅' },
-      { id: 'blue', label: '地中海藍' },
-      { id: 'polka', label: '圓圓點點' },
+      { id: 'white',   label: '經典白' },
+      { id: 'cream',   label: '奶油黃' },
+      { id: 'red',     label: '熱戀紅' },
+      { id: 'blue',    label: '地中海藍' },
+      { id: 'polka',   label: '圓圓點點' },
       { id: 'gingham', label: '復古格紋' },
-      { id: 'sage', label: '莫蘭迪綠' },
-      { id: 'starry', label: '星空深藍' }
+      { id: 'sage',    label: '莫蘭迪綠' },
+      { id: 'starry',  label: '星空深藍' }
     ];
 
     const POLAROID_SLOTS = [
@@ -387,7 +431,11 @@
     let cardVisible = true;
     let globeInstance = null;
 
-    // 1. 初始化並從 Google Sheets 載入全部五張表
+    let regionMap = null;
+    let regionMarkers = [];
+    let regionPolyline = null;
+    let activeMapFilter = 'all';
+
     async function boot() {
       initFramePicker();
       updateAuthUI();
@@ -402,9 +450,7 @@
       try {
         const res = await fetch(`${GAS_URL}?action=getAll&t=${Date.now()}`);
         const json = await res.json();
-        if (json.status === 'success') {
-          DB = json;
-        }
+        if (json.status === 'success') DB = json;
       } catch (e) {
         console.error('載入失敗', e);
       }
@@ -412,7 +458,6 @@
       initGlobe(DB.trips);
     }
 
-    // 2. 初始化 3D 迷霧世界地球儀 (Globe.gl)
     async function initGlobe(trips) {
       const container = document.getElementById('globeViz');
       const exploredCodes = new Set(trips.map(t => String(t.country_code || '').toUpperCase()).filter(Boolean));
@@ -425,7 +470,6 @@
         .atmosphereColor('#38bdf8')
         .atmosphereAltitude(0.18);
 
-      // 載入世界各國邊界，製作「迷霧世界」效果
       try {
         const res = await fetch('https://unpkg.com/world-atlas@2/countries-110m.json');
         const worldData = await res.json();
@@ -435,7 +479,6 @@
           .polygonAltitude(d => exploredCodes.has(d.properties?.ISO_A3 || '') ? 0.03 : 0.008)
           .polygonCapColor(d => {
             const iso = (d.properties?.ISO_A3 || '').toUpperCase();
-            // 已探索點亮，未探索柔灰迷霧
             return exploredCodes.has(iso) ? (tripColorMap[iso] || 'rgba(245,158,11,0.75)') : 'rgba(148,163,184,0.34)';
           })
           .polygonSideColor(() => 'rgba(15,23,42,0.4)')
@@ -444,7 +487,6 @@
         console.warn('無法載入迷霧國家圖層', e);
       }
 
-      // 在每個已探索主題的主要站點或預設座標插上發光圖釘
       const pins = trips.map(t => {
         const firstStation = DB.pages.find(p => p.trip_id === t.trip_id && p.lat && p.lng);
         return {
@@ -507,11 +549,9 @@
       return `<div title="${user.name}" class="${sizeClass} rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] flex items-center justify-center border-2 border-white shadow">${ch}</div>`;
     }
 
-    // 3. 點擊主題後：該趟旅程專屬成員（ABC / ACDE / BCDEFGH）排隊從台中出發！
     function launchTripAnimation(tripId) {
       const trip = DB.trips.find(t => t.trip_id === tripId);
       if (!trip) return;
-
       const members = getMembersForTrip(tripId);
       const overlay = document.getElementById('travelOverlay');
       const squad = document.getElementById('travelSquad');
@@ -525,7 +565,6 @@
 
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
-
       setTimeout(() => { squad.style.left = 'calc(100% - 12rem)'; }, 80);
       setTimeout(() => {
         overlay.classList.add('hidden');
@@ -534,21 +573,111 @@
       }, 2100);
     }
 
+    function showView(v) {
+      document.getElementById('globeView').classList.toggle('hidden', v !== 'globe');
+      document.getElementById('mapView').classList.toggle('hidden', v !== 'map');
+      document.getElementById('notebookView').classList.toggle('hidden', v !== 'notebook');
+      document.getElementById('modeSwitchGroup').classList.toggle('hidden', v === 'globe');
+
+      document.getElementById('btnModeMap').className = v === 'map'
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950 transition'
+        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+      document.getElementById('btnModeSlide').className = v === 'notebook'
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950 transition'
+        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition';
+
+      if (v === 'map' && regionMap) setTimeout(() => regionMap.invalidateSize(), 120);
+    }
+
+    function switchNotebookMode(mode) {
+      if (mode === 'map') {
+        showView('map');
+        renderRegionMap();
+      } else {
+        showView('notebook');
+        renderNotebookPage();
+      }
+    }
+
     function openTripNotebook(tripId) {
       currentTripId = tripId;
       filterOwnerId = null;
+      activeMapFilter = 'all';
       currentPages = DB.pages
         .filter(p => p.trip_id === tripId)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
       currentPageIdx = 0;
 
       const trip = DB.trips.find(t => t.trip_id === tripId);
-      document.getElementById('nbTripBadge').textContent = trip ? trip.trip_name : tripId;
-      document.getElementById('nbTripBadge').style.background = trip?.color || '#f59e0b';
+      const badgeText = trip ? trip.trip_name : tripId;
+      const badgeColor = trip?.color || '#f59e0b';
+      document.getElementById('nbTripBadge').textContent = badgeText;
+      document.getElementById('nbTripBadge').style.background = badgeColor;
+      document.getElementById('mapTripBadge').textContent = badgeText;
+      document.getElementById('mapTripBadge').style.background = badgeColor;
 
       renderMembersBar();
-      showView('notebook');
-      renderNotebookPage();
+      renderMapFilterBar();
+      showView('map');
+      renderRegionMap();
+    }
+
+    function renderMapFilterBar() {
+      const bar = document.getElementById('mapFilterBar');
+      bar.innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
+        const active = activeMapFilter === key;
+        return `<button onclick="setMapFilter('${key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 border border-white/15 hover:bg-slate-700'}" style="${active ? `background:${cfg.color}` : ''}">${cfg.label}</button>`;
+      }).join('');
+    }
+
+    function setMapFilter(cat) {
+      activeMapFilter = cat;
+      renderMapFilterBar();
+      renderRegionMap();
+    }
+
+    function renderRegionMap() {
+      if (!regionMap) {
+        regionMap = L.map('regionMap', { zoomControl: true }).setView([41.4, 2.17], 9);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }).addTo(regionMap);
+      }
+
+      regionMarkers.forEach(m => regionMap.removeLayer(m));
+      regionMarkers = [];
+      if (regionPolyline) { regionMap.removeLayer(regionPolyline); regionPolyline = null; }
+
+      const latlngs = [];
+      currentPages.forEach((p, idx) => {
+        if (p.type === 'slide' || !p.lat || !p.lng) return;
+        const catKey = p.cat || 'master';
+        if (activeMapFilter !== 'all' && catKey !== activeMapFilter) return;
+
+        const color = (CATEGORIES[catKey] || CATEGORIES.master).color;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="background:${color}"><span>${p.order || idx + 1}</span></div>`,
+          iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        const marker = L.marker([p.lat, p.lng], { icon }).addTo(regionMap);
+        marker.bindTooltip(`<b>${p.order || idx + 1}. ${p.title}</b>`, { direction: 'top', offset: [0, -26] });
+        marker.on('click', () => {
+          currentPageIdx = idx;
+          switchNotebookMode('slide');
+        });
+        regionMarkers.push(marker);
+        latlngs.push([p.lat, p.lng]);
+      });
+
+      if (latlngs.length >= 2) {
+        regionPolyline = L.polyline(latlngs, { color: '#f59e0b', weight: 2.5, dashArray: '6, 8', opacity: 0.75 }).addTo(regionMap);
+      }
+      if (latlngs.length >= 1) {
+        regionMap.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+      }
     }
 
     function renderMembersBar() {
@@ -599,7 +728,8 @@
       const stage = document.getElementById('polaroidStage');
       stage.innerHTML = items.map((m, i) => {
         const owner = DB.users.find(u => u.user_id === m.owner_id) || { frame_style: 'white', name: m.owner_id };
-        const frameClass = `frame-${owner.frame_style || 'white'}`;
+        const frameClass = `frame-${String(owner.frame_style || 'white').toLowerCase()}`;
+        const canDeleteMedia = currentUser && (currentUser.is_admin || currentUser.user_id === m.owner_id);
         const slot = POLAROID_SLOTS[i % POLAROID_SLOTS.length];
         const shiftX = i >= 6 ? ((i % 3) * 4 - 4) : 0;
         const shiftY = i >= 6 ? ((i % 2) * 5 - 2) : 0;
@@ -608,18 +738,20 @@
         const top = randomize ? `${Math.floor(Math.random() * 42 + 9)}%` : `calc(${slot.top} + ${shiftY}%)`;
 
         return `
-          <div class="polaroid-card ${frameClass}" onclick="openLightbox('${m.src}','${m.type}','${owner.frame_style || 'white'}')"
+          <div class="polaroid-card ${frameClass}" onclick="openLightbox('${m.src}','${m.type}','${String(owner.frame_style || 'white').toLowerCase()}')"
                style="left:${left}; top:${top}; transform:rotate(${rot}deg); z-index:${slot.z + i};">
+            ${canDeleteMedia
+              ? `<button onclick="event.stopPropagation(); deleteMediaItem('${m.media_id}')" title="刪除此照片/影片"
+                   class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg flex items-center justify-center z-50">×</button>`
+              : ''}
             ${m.type === 'video'
               ? `<iframe src="${m.src}" allow="autoplay"></iframe>`
-              : `<img src="${m.src}" alt="${m.caption || ''}" loading="lazy" />`
-            }
+              : `<img src="${m.src}" alt="${m.caption || ''}" loading="lazy" />`}
             <div class="polaroid-caption">${m.type === 'video' ? '🎬 ' : ''}${m.caption || ''} · ${owner.name}</div>
           </div>`;
       }).join('');
     }
 
-    // 權限判斷
     function hasEditPermission(tripId) {
       if (!currentUser) return false;
       if (currentUser.is_admin) return true;
@@ -637,7 +769,6 @@
       }
     }
 
-    // API 操作：登入
     async function submitLogin() {
       const code = document.getElementById('loginCodeInput').value.trim();
       if (!code) return;
@@ -649,12 +780,9 @@
         updateAuthUI();
         closeModal('loginModal');
         if (currentTripId) renderNotebookPage();
-      } else {
-        alert(json.message || '登入失敗');
-      }
+      } else alert(json.message || '登入失敗');
     }
 
-    // API 操作：個人頭像與 8 款拍立得邊框
     function initFramePicker() {
       const box = document.getElementById('framePicker');
       box.innerHTML = FRAME_STYLES.map(f => `
@@ -664,9 +792,9 @@
         </button>`).join('');
     }
     function selectFrame(id) {
-      selectedFrameStyle = id;
+      selectedFrameStyle = String(id).toLowerCase();
       FRAME_STYLES.forEach(f => {
-        document.getElementById(`fp_${f.id}`).classList.toggle('border-amber-400', f.id === id);
+        document.getElementById(`fp_${f.id}`).classList.toggle('border-amber-400', f.id === selectedFrameStyle);
       });
     }
     async function submitProfile() {
@@ -701,7 +829,6 @@
       } else alert(json.message);
     }
 
-    // API 操作：新增旅行主題
     async function submitNewTrip() {
       const trip = {
         trip_id: document.getElementById('newTripId').value.trim(),
@@ -722,13 +849,13 @@
       } else alert(json.message);
     }
 
-    // API 操作：新增頁面（站點／純簡介頁）
     async function submitNewPage() {
       const page = {
         page_id: `${currentTripId}_${Date.now()}`,
         trip_id: currentTripId,
         order: currentPages.length + 1,
         type: document.getElementById('newPageType').value,
+        cat: document.getElementById('newPageCat').value,
         title: document.getElementById('newPageTitle').value.trim(),
         sub: document.getElementById('newPageSub').value.trim(),
         desc: document.getElementById('newPageDesc').value.trim(),
@@ -747,7 +874,6 @@
       } else alert(json.message);
     }
 
-    // API 操作：編輯文字
     function toggleEditMode(editing) {
       document.getElementById('cardReadMode').classList.toggle('hidden', editing);
       document.getElementById('cardEditMode').classList.toggle('hidden', !editing);
@@ -759,6 +885,7 @@
         document.getElementById('editFocus').value = p.focus || '';
       }
     }
+
     async function savePageEdit() {
       const p = currentPages[currentPageIdx];
       p.title = document.getElementById('editTitle').value.trim() || p.title;
@@ -776,32 +903,90 @@
       } else alert(json.message);
     }
 
-    // API 操作：上傳照片／影片到 Google Drive 並自動套用個人花色
+    // 多選批次上傳照片／影片（支援 Shift / Ctrl 多選）
     async function handleCloudUpload(event) {
-      const file = event.target.files[0];
-      if (!file || !currentPages[currentPageIdx]) return;
-      const base64 = await fileToBase64(file);
+      const files = Array.from(event.target.files || []);
+      if (!files.length || !currentPages[currentPageIdx]) return;
+
+      const label = document.getElementById('btnUploadMedia');
+      const originalText = '📸 上傳照片/影片';
+      const pageId = currentPages[currentPageIdx].page_id;
+
+      let successCount = 0;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        label.childNodes[0].textContent = `⏳ 上傳中 (${i + 1}/${files.length})... `;
+        try {
+          const base64 = await fileToBase64(file);
+          const res = await fetch(GAS_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'uploadMedia',
+              trip_id: currentTripId,
+              page_id: pageId,
+              owner_id: currentUser.user_id,
+              fileBase64: base64,
+              mimeType: file.type,
+              fileName: file.name
+            })
+          });
+          const json = await res.json();
+          if (json.status === 'success') {
+            DB.media.push(json.media);
+            successCount++;
+            renderNotebookPage();
+          } else {
+            console.error(`上傳失敗 (${file.name}):`, json.message);
+          }
+        } catch (err) {
+          console.error(`上傳發生錯誤 (${file.name}):`, err);
+        }
+      }
+
+      label.childNodes[0].textContent = originalText + ' ';
+      event.target.value = '';
+      if (successCount > 0) alert(`✅ 已成功上傳 ${successCount} / ${files.length} 個檔案！`);
+    }
+
+    // 刪除單張照片／影片
+    async function deleteMediaItem(mediaId) {
+      if (!confirm('確定要刪除這張照片／影片嗎？（會同步移至 Google Drive 垃圾桶）')) return;
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteMedia', media_id: mediaId, user_id: currentUser.user_id })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        DB.media = DB.media.filter(m => String(m.media_id) !== String(mediaId));
+        renderNotebookPage();
+      } else alert(json.message || '刪除失敗');
+    }
+
+    // 刪除目前這一頁
+    async function deleteCurrentPage() {
+      const page = currentPages[currentPageIdx];
+      if (!page) return;
+      if (!confirm(`確定要刪除「${page.title}」這一頁嗎？`)) return;
       const res = await fetch(GAS_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'uploadMedia',
+          action: 'deletePage',
+          page_id: page.page_id,
           trip_id: currentTripId,
-          page_id: currentPages[currentPageIdx].page_id,
-          owner_id: currentUser.user_id,
-          fileBase64: base64,
-          mimeType: file.type,
-          fileName: file.name
+          user_id: currentUser.user_id
         })
       });
       const json = await res.json();
       if (json.status === 'success') {
-        DB.media.push(json.media);
+        DB.pages = DB.pages.filter(p => String(p.page_id) !== String(page.page_id));
+        DB.media = DB.media.filter(m => String(m.page_id) !== String(page.page_id));
+        currentPages = currentPages.filter(p => String(p.page_id) !== String(page.page_id));
+        currentPageIdx = Math.max(0, currentPageIdx - 1);
+        toggleEditMode(false);
         renderNotebookPage();
-      } else alert(json.message);
-      event.target.value = '';
+      } else alert(json.message || '刪除失敗');
     }
 
-    // 工具函式
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -809,10 +994,6 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-    }
-    function showView(v) {
-      document.getElementById('globeView').classList.toggle('hidden', v !== 'globe');
-      document.getElementById('notebookView').classList.toggle('hidden', v !== 'notebook');
     }
     function openModal(id) {
       if (id === 'profileModal' && currentUser) {
