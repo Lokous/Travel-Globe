@@ -335,7 +335,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span id="mapTripBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950"></span>
           <span class="text-xs text-slate-300">點擊圖釘進入協作簡報</span>
-          <button onclick="openJoinTripModal()" id="btnJoinTripMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">
+          <button onclick="openJoinTripModal()" id="btnJoinTripMap" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">
             🤝 加入協作
           </button>
         </div>
@@ -351,7 +351,7 @@
       <div id="nbTopControls" class="absolute top-3 left-3 right-3 sm:right-auto z-[55] flex flex-wrap items-center gap-1.5 sm:gap-2">
         <span id="nbTripBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow-lg bg-amber-500 text-slate-950"></span>
         <span id="nbCounter" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
-        <button onclick="openJoinTripModal()" id="btnJoinTrip" class="hidden px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow-lg transition">
+        <button onclick="openJoinTripModal()" id="btnJoinTrip" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow-lg transition">
           🤝 加入協作
         </button>
         <label id="btnUploadMedia" class="hidden cursor-pointer px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-lg transition">
@@ -449,11 +449,11 @@
     </div>
   </div>
 
-  <!-- Modal: 協作者自助加入主題 -->
+  <!-- Modal: 協作者自助加入 / 創建者新增協作者 -->
   <div id="joinTripModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
-      <h3 class="text-lg font-bold text-amber-400 mb-1">🤝 加入本主題協作</h3>
-      <p id="joinTripHint" class="text-xs text-slate-300 mb-4">輸入創建者提供的「主題共同授權碼」，並設定您的個人資訊。</p>
+      <h3 class="text-lg font-bold text-amber-400 mb-1">🤝 加入 / 新增本主題協作者</h3>
+      <p id="joinTripHint" class="text-xs text-slate-300 mb-4">輸入創建者提供的「主題共同授權碼」，並設定協作者的個人資訊。</p>
       <div class="space-y-3 text-sm">
         <div>
           <label class="text-xs text-amber-300 block mb-1">主題共同授權碼（必填）</label>
@@ -461,11 +461,11 @@
         </div>
         <div class="space-y-3">
           <div>
-            <label class="text-xs text-slate-400 block mb-1">您的個人英文/數字代號（日後登入用）</label>
+            <label class="text-xs text-slate-400 block mb-1">個人英文/數字代號（日後登入用）</label>
             <input id="joinUserId" placeholder="例如 B 或 mom" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
           </div>
           <div>
-            <label class="text-xs text-slate-400 block mb-1">您的顯示暱稱</label>
+            <label class="text-xs text-slate-400 block mb-1">顯示暱稱</label>
             <input id="joinUserName" placeholder="例如 智惠" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
           </div>
           <div>
@@ -473,7 +473,7 @@
             <input id="joinAvatarInput" type="file" accept="image/*" class="text-xs text-slate-300" />
           </div>
           <div>
-            <label class="text-xs text-slate-400 block mb-1">選擇您的專屬拍立得邊框花色（也決定 Q 版小人衣服顏色）</label>
+            <label class="text-xs text-slate-400 block mb-1">選擇專屬拍立得邊框花色（也決定 Q 版小人衣服顏色）</label>
             <div id="joinFramePicker" class="grid grid-cols-4 gap-2"></div>
           </div>
           <div>
@@ -489,7 +489,7 @@
     </div>
   </div>
 
-  <!-- Modal: 個人設定（頭像 + 8款拍立得花色 + 6款 Q 版配件） -->
+  <!-- Modal: 個人設定（頭像 + 8款拍立得花色 + 6款 Q 版配件 + 登出） -->
   <div id="profileModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
       <h3 class="text-lg font-bold text-amber-400 mb-3">🎨 我的 Q 版旅人、花色與配件</h3>
@@ -509,9 +509,12 @@
         <label class="text-xs text-slate-400 block mb-2">選擇頭頂 / 隨身可愛配件</label>
         <div id="accPicker" class="grid grid-cols-3 gap-2"></div>
       </div>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('profileModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
-        <button id="btnSaveProfile" onclick="submitProfile()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">儲存設定</button>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/85 hover:bg-rose-500 text-white transition">🚪 登出</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('profileModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
+          <button id="btnSaveProfile" onclick="submitProfile()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">儲存設定</button>
+        </div>
       </div>
     </div>
   </div>
@@ -887,8 +890,8 @@
       document.getElementById('mapTripBadge').textContent = badgeText;
       document.getElementById('mapTripBadge').style.background = badgeColor;
 
-      const canEdit = hasEditPermission(tripId);
-      document.getElementById('btnJoinTripMap').classList.toggle('hidden', canEdit);
+      // 永遠顯示「加入協作」按鈕，讓創建者未登出時也能直接幫朋友新增協作者
+      document.getElementById('btnJoinTripMap').classList.remove('hidden');
 
       renderMembersBar();
       renderMapFilterBar();
@@ -977,8 +980,8 @@
       document.getElementById('btnUploadMedia').classList.toggle('hidden', !canEdit);
       document.getElementById('btnAddPage').classList.toggle('hidden', !canEdit);
       document.getElementById('btnEditPage').classList.toggle('hidden', !canEdit);
-      document.getElementById('btnJoinTrip').classList.toggle('hidden', canEdit);
-      document.getElementById('btnJoinTripMap').classList.toggle('hidden', canEdit);
+      document.getElementById('btnJoinTrip').classList.remove('hidden');
+      document.getElementById('btnJoinTripMap').classList.remove('hidden');
 
       if (!currentPages.length) {
         document.getElementById('nbCounter').textContent = '0 / 0';
@@ -1051,6 +1054,15 @@
       }
     }
 
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('travel_globe_user');
+      updateAuthUI();
+      closeModal('profileModal');
+      if (currentTripId) renderNotebookPage();
+      alert('已登出！');
+    }
+
     async function submitLogin() {
       const code = document.getElementById('loginCodeInput').value.trim();
       if (!code) return;
@@ -1067,16 +1079,14 @@
 
     function openJoinTripModal() {
       const trip = DB.trips.find(t => t.trip_id === currentTripId);
-      document.getElementById('joinTripHint').textContent = `輸入「${trip?.trip_name || currentTripId}」創建者提供的專屬授權碼，加入後即可一起上傳照片與編輯內容。`;
-      if (currentUser) {
-        document.getElementById('joinUserId').value = currentUser.user_id;
-        document.getElementById('joinUserName').value = currentUser.name;
-        selectJoinFrame(currentUser.frame_style || 'cream');
-        selectJoinAccessory(currentUser.accessory || 'none');
-      } else {
-        selectJoinFrame('cream');
-        selectJoinAccessory('none');
-      }
+      document.getElementById('joinTripHint').textContent = currentUser
+        ? `輸入「${trip?.trip_name || currentTripId}」的共同授權碼，填寫新協作者資訊即可開通（不會影響您目前的登入身分「${currentUser.name}」）。`
+        : `輸入「${trip?.trip_name || currentTripId}」創建者提供的專屬授權碼，加入後即可一起上傳照片與編輯內容。`;
+      document.getElementById('joinUserId').value = '';
+      document.getElementById('joinUserName').value = '';
+      document.getElementById('joinInviteCode').value = '';
+      selectJoinFrame('cream');
+      selectJoinAccessory('none');
       openModal('joinTripModal');
     }
 
@@ -1086,7 +1096,7 @@
       const user_id = document.getElementById('joinUserId').value.trim();
       const name = document.getElementById('joinUserName').value.trim();
       if (!invite_code || !user_id || !name) {
-        return alert('請填寫主題授權碼、您的個人代號與顯示暱稱');
+        return alert('請填寫主題授權碼、個人代號與顯示暱稱');
       }
       btn.textContent = '驗證中...';
       try {
@@ -1113,11 +1123,17 @@
         });
         const json = await res.json();
         if (json.status === 'success') {
-          currentUser = json.user;
-          localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
-          updateAuthUI();
+          const isAddingForFriend = !!currentUser && String(currentUser.user_id) !== String(json.user.user_id);
+          if (!isAddingForFriend) {
+            currentUser = json.user;
+            localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
+            updateAuthUI();
+          }
           closeModal('joinTripModal');
-          alert(`✅ 歡迎「${currentUser.name}」加入協作！現在您可以上傳照片與編輯了。`);
+          alert(isAddingForFriend
+            ? `✅ 已成功幫「${json.user.name}」開通本主題協作權限！\n（您目前的登入身分仍維持為「${currentUser.name}」）`
+            : `✅ 歡迎「${json.user.name}」加入協作！現在您可以上傳照片與編輯了。`
+          );
           await boot();
         } else {
           alert(json.message || '加入失敗');
