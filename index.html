@@ -12,8 +12,6 @@
   <!-- Leaflet (區域地圖模式) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- 匯出截圖用 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     /* Leaflet 地圖免費深色濾鏡 */
@@ -53,7 +51,7 @@
       color: #fde047;
     }
 
-    /* 拍立得全版散落牆 */
+    /* 拍立得全版散落牆（手機與電腦自動依比例縮放） */
     .polaroid-stage {
       position: relative; width: 100%; height: 100%;
       background: radial-gradient(circle at 35% 45%, #1e293b 0%, #090e1a 100%);
@@ -61,26 +59,35 @@
     }
     .polaroid-card {
       position: absolute;
-      padding: 10px 10px 32px 10px;
+      padding: 8px 8px 28px 8px;
       border-radius: 5px;
       box-shadow: 0 18px 42px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.35);
       cursor: zoom-in;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-      width: 280px; max-width: 38vw;
+      width: 280px; max-width: 36vw;
+    }
+    @media (min-width: 640px) {
+      .polaroid-card { padding: 10px 10px 32px 10px; max-width: 38vw; }
     }
     .polaroid-card:hover {
       transform: rotate(0deg) scale(1.16) !important;
-      z-index: 40 !important; /* 最高 40，確保永遠在置中文字卡 (z-50) 下方 */
+      z-index: 40 !important; /* 最高 40，永遠在置中文字卡 (z-50) 下方 */
       box-shadow: 0 28px 65px rgba(0,0,0,0.85);
     }
     .polaroid-card img, .polaroid-card iframe {
-      width: 100%; height: 200px; object-fit: cover; display: block;
+      width: 100%; height: 115px; object-fit: cover; display: block;
       background: #0f172a; border: 1px solid rgba(0,0,0,0.12);
     }
+    @media (min-width: 640px) {
+      .polaroid-card img, .polaroid-card iframe { height: 200px; }
+    }
     .polaroid-caption {
-      position: absolute; bottom: 7px; left: 12px; right: 12px;
-      font-size: 12px; font-weight: 700;
+      position: absolute; bottom: 6px; left: 10px; right: 10px;
+      font-size: 11px; font-weight: 700;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+    }
+    @media (min-width: 640px) {
+      .polaroid-caption { bottom: 7px; left: 12px; right: 12px; font-size: 12px; }
     }
 
     /* 置中毛玻璃資訊卡 */
@@ -103,12 +110,91 @@
       transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 12px;
     }
 
-    /* 旅人小隊出發動畫 */
-    @keyframes walkBounce {
-      0%, 100% { transform: translateY(0) rotate(-6deg); }
-      50% { transform: translateY(-10px) rotate(6deg); }
+    /* ===== Q 版大頭人「起步走」動畫（揮手＋踏步＋彈跳＋小配件）===== */
+    .chibi-walker {
+      position: relative;
+      width: 58px;
+      height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: chibiBounce 0.45s infinite ease-in-out;
     }
-    .traveler-avatar { animation: walkBounce 0.55s infinite ease-in-out; }
+    .chibi-head {
+      position: relative;
+      z-index: 20;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      background: #f59e0b;
+      animation: headBob 0.9s infinite ease-in-out;
+    }
+    .chibi-head img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .chibi-body-svg {
+      position: relative;
+      z-index: 10;
+      margin-top: -8px;
+      width: 52px;
+      height: 42px;
+      overflow: visible;
+    }
+    .chibi-acc-top {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: 38px;
+      height: 22px;
+      pointer-events: none;
+    }
+    .chibi-acc-back {
+      position: absolute;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 48px;
+      height: 30px;
+      pointer-events: none;
+    }
+    .chibi-arm-l {
+      transform-origin: 18px 8px;
+      animation: swingFwd 0.45s infinite alternate ease-in-out;
+    }
+    .chibi-arm-r {
+      transform-origin: 34px 8px;
+      animation: swingBack 0.45s infinite alternate ease-in-out;
+    }
+    .chibi-leg-l {
+      transform-origin: 22px 24px;
+      animation: swingBack 0.45s infinite alternate ease-in-out;
+    }
+    .chibi-leg-r {
+      transform-origin: 30px 24px;
+      animation: swingFwd 0.45s infinite alternate ease-in-out;
+    }
+    @keyframes chibiBounce {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-7px); }
+    }
+    @keyframes headBob {
+      0%, 100% { transform: rotate(-4deg); }
+      50%      { transform: rotate(4deg); }
+    }
+    @keyframes swingFwd {
+      from { transform: rotate(-32deg); }
+      to   { transform: rotate(32deg); }
+    }
+    @keyframes swingBack {
+      from { transform: rotate(32deg); }
+      to   { transform: rotate(-32deg); }
+    }
     #travelOverlay {
       background: rgba(6, 9, 19, 0.72);
       backdrop-filter: blur(6px);
@@ -147,7 +233,6 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      /* 隱藏頂部導覽列與所有按鈕，只留純淨的簡報畫面 */
       header,
       #nbTopControls,
       #nbMembersBar,
@@ -172,7 +257,7 @@
 </head>
 <body class="flex flex-col h-screen">
 
-  <!-- 頂部導覽列（手機版自動精簡排版避免擠成直排） -->
+  <!-- 頂部導覽列 -->
   <header class="min-h-[3.5rem] px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 bg-slate-900/95 border-b border-slate-700/80 z-[60] shrink-0">
     <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="showView('globe')">
       <span class="text-xl">🌍</span>
@@ -212,7 +297,7 @@
     <div id="globeView" class="w-full h-full relative bg-[#060913]">
       <div id="globeViz" class="w-full h-full"></div>
 
-      <div class="absolute left-4 bottom-4 z-30 w-72 max-h-[45vh] overflow-y-auto glass-card rounded-2xl p-3.5">
+      <div class="absolute left-4 bottom-4 z-30 w-72 max-w-[calc(100vw-2rem)] max-h-[45vh] overflow-y-auto glass-card rounded-2xl p-3.5">
         <p class="text-xs font-bold text-amber-400 mb-2">✨ 已探索的旅行主題（點擊小隊出發）</p>
         <div id="tripQuickList" class="space-y-1.5 text-xs text-slate-300">
           <p class="text-slate-400 animate-pulse">正在連線 Google Sheets 載入資料...</p>
@@ -228,13 +313,13 @@
     <!-- 同行出發動畫遮罩 -->
     <div id="travelOverlay" class="hidden fixed inset-0 z-[90] flex-col items-center justify-center p-6">
       <p id="travelHeadline" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mb-8 tracking-wide text-center"></p>
-      <div class="relative w-full max-w-2xl h-28 flex items-center justify-between px-4">
+      <div class="relative w-full max-w-2xl h-32 flex items-center justify-between px-4">
         <div class="absolute left-12 right-12 top-1/2 border-t-4 border-dashed border-amber-400/80"></div>
         <div class="z-10 flex flex-col items-center">
           <span class="text-2xl">📍</span>
           <span class="text-xs font-bold mt-1 bg-slate-900/90 px-2 py-0.5 rounded">台中</span>
         </div>
-        <div id="travelSquad" class="absolute left-14 top-1/2 -translate-y-1/2 flex items-center gap-2 z-20 transition-all duration-[1800ms] ease-in-out"></div>
+        <div id="travelSquad" class="absolute left-14 top-1/2 -translate-y-1/2 flex items-center gap-3 z-20 transition-all duration-[1800ms] ease-in-out"></div>
         <div class="z-10 flex flex-col items-center">
           <span class="text-2xl">✈️</span>
           <span id="travelDestLabel" class="text-xs font-bold mt-1 bg-amber-500 text-slate-950 px-2 py-0.5 rounded">目的地</span>
@@ -247,9 +332,12 @@
       <div id="regionMap" class="w-full h-full z-10"></div>
 
       <div class="absolute top-4 left-4 z-30 glass-card rounded-2xl p-3 flex flex-col gap-2 max-w-[90vw]">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span id="mapTripBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950"></span>
           <span class="text-xs text-slate-300">點擊圖釘進入協作簡報</span>
+          <button onclick="openJoinTripModal()" id="btnJoinTripMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">
+            🤝 加入協作
+          </button>
         </div>
         <div id="mapFilterBar" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -263,6 +351,9 @@
       <div id="nbTopControls" class="absolute top-3 left-3 right-3 sm:right-auto z-[55] flex flex-wrap items-center gap-1.5 sm:gap-2">
         <span id="nbTripBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow-lg bg-amber-500 text-slate-950"></span>
         <span id="nbCounter" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
+        <button onclick="openJoinTripModal()" id="btnJoinTrip" class="hidden px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow-lg transition">
+          🤝 加入協作
+        </button>
         <label id="btnUploadMedia" class="hidden cursor-pointer px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-lg transition">
           📸 上傳照片/影片
           <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleCloudUpload(event)" />
@@ -276,15 +367,12 @@
         <button onclick="toggleInfoCard()" id="btnToggleCard" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 transition">
           👁️ 隱藏文字卡
         </button>
-        <button onclick="exportCurrentSlide('png')" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow-lg transition">
-          📷 匯出截圖
-        </button>
-        <button onclick="exportCurrentSlide('pdf')" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white shadow-lg transition">
+        <button onclick="window.print()" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white shadow-lg transition">
           📑 匯出 PDF
         </button>
       </div>
 
-      <!-- 右上角：該趟旅程專屬協作成員頭像徽章（手機版下移避開按鈕） -->
+      <!-- 右上角：該趟旅程專屬協作成員頭像徽章 -->
       <div id="nbMembersBar" class="absolute top-20 right-3 sm:top-3 sm:right-3 z-[55] flex items-center gap-1.5 glass-card rounded-full px-2.5 py-1"></div>
 
       <!-- 正中間置中毛玻璃文字卡 (z-50 永遠浮在照片上方) -->
@@ -348,12 +436,12 @@
     <div id="lightboxContent" class="max-w-5xl max-h-[88vh] flex flex-col items-center"></div>
   </div>
 
-  <!-- Modal: 協作登入 -->
+  <!-- Modal: 個人帳號登入 -->
   <div id="loginModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-sm">
-      <h3 class="text-lg font-bold text-amber-400 mb-2">🔐 協作成員登入</h3>
-      <p class="text-xs text-slate-300 mb-4">請輸入管理者核發的 Email 或專屬授權碼（例如 <code>SPAIN-A</code>）。</p>
-      <input id="loginCodeInput" type="text" placeholder="請輸入授權碼或 Email" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white mb-4" />
+      <h3 class="text-lg font-bold text-amber-400 mb-2">🔐 個人帳號登入</h3>
+      <p class="text-xs text-slate-300 mb-4">請輸入您的個人代號、Email 或授權碼（若要加入朋友的主題，可點進該主題後按「🤝 加入協作」）。</p>
+      <input id="loginCodeInput" type="text" placeholder="請輸入個人代號 / Email" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white mb-4" />
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('loginModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
         <button onclick="submitLogin()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">登入</button>
@@ -361,10 +449,50 @@
     </div>
   </div>
 
-  <!-- Modal: 個人設定（頭像 + 8款拍立得花色） -->
+  <!-- Modal: 協作者自助加入主題 -->
+  <div id="joinTripModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold text-amber-400 mb-1">🤝 加入本主題協作</h3>
+      <p id="joinTripHint" class="text-xs text-slate-300 mb-4">輸入創建者提供的「主題共同授權碼」，並設定您的個人資訊。</p>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs text-amber-300 block mb-1">主題共同授權碼（必填）</label>
+          <input id="joinInviteCode" placeholder="例如 SPAIN-2026 或 FUJIAN-2027" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/50 text-white" />
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">您的個人英文/數字代號（日後登入用）</label>
+            <input id="joinUserId" placeholder="例如 B 或 mom" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">您的顯示暱稱</label>
+            <input id="joinUserName" placeholder="例如 智惠" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">上傳旅人頭像（選填）</label>
+            <input id="joinAvatarInput" type="file" accept="image/*" class="text-xs text-slate-300" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">選擇您的專屬拍立得邊框花色（也決定 Q 版小人衣服顏色）</label>
+            <div id="joinFramePicker" class="grid grid-cols-4 gap-2"></div>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">選擇頭頂 / 隨身可愛配件</label>
+            <div id="joinAccPicker" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeModal('joinTripModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
+        <button id="btnSubmitJoin" onclick="submitJoinTrip()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">驗證授權碼並加入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 個人設定（頭像 + 8款拍立得花色 + 6款 Q 版配件） -->
   <div id="profileModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
-    <div class="glass-card rounded-2xl p-6 w-full max-w-md">
-      <h3 class="text-lg font-bold text-amber-400 mb-3">🎨 我的旅人頭像與拍立得花色</h3>
+    <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold text-amber-400 mb-3">🎨 我的 Q 版旅人、花色與配件</h3>
       <div class="mb-3">
         <label class="text-xs text-slate-400 block mb-1">顯示暱稱</label>
         <input id="profNameInput" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white" />
@@ -373,9 +501,13 @@
         <label class="text-xs text-slate-400 block mb-1">上傳旅人頭像（建議去背 PNG/JPG）</label>
         <input id="profAvatarInput" type="file" accept="image/*" class="text-xs text-slate-300" />
       </div>
-      <div class="mb-5">
-        <label class="text-xs text-slate-400 block mb-2">選擇我的專屬拍立得邊框花色</label>
+      <div class="mb-4">
+        <label class="text-xs text-slate-400 block mb-2">選擇我的專屬拍立得邊框花色（也決定 Q 版衣服顏色）</label>
         <div id="framePicker" class="grid grid-cols-4 gap-2"></div>
+      </div>
+      <div class="mb-5">
+        <label class="text-xs text-slate-400 block mb-2">選擇頭頂 / 隨身可愛配件</label>
+        <div id="accPicker" class="grid grid-cols-3 gap-2"></div>
       </div>
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('profileModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
@@ -384,13 +516,14 @@
     </div>
   </div>
 
-  <!-- Modal: 新增旅行主題 -->
+  <!-- Modal: 新增旅行主題（由創建者設定共同授權碼） -->
   <div id="addTripModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-md">
       <h3 class="text-lg font-bold text-amber-400 mb-3">➕ 新增旅行主題（自動建雲端資料夾）</h3>
       <div class="space-y-3 text-sm">
         <input id="newTripId" placeholder="主題英文代號（如 fujian_2027）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <input id="newTripName" placeholder="主題名稱（如 2027 福建藝術研習）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
+        <input id="newTripInviteCode" placeholder="設定本主題共同授權碼（供協作者加入，如 FUJIAN-2027）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/60 text-white" />
         <input id="newTripCountry" placeholder="3碼國家代碼點亮地球儀（如 ESP, CHN, TUR）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white uppercase" />
         <div class="flex items-center gap-2">
           <label class="text-xs text-slate-400">主題顏色：</label>
@@ -456,7 +589,20 @@
       { id: 'starry',  label: '星空深藍' }
     ];
 
-    // 全版四面八方散落座標（避開底部翻頁列）
+    const SHIRT_COLORS = {
+      white: '#f8fafc', cream: '#fef08a', red: '#f43f5e', blue: '#0ea5e9',
+      polka: '#fda4af', gingham: '#fbbf24', sage: '#6ee7b7', starry: '#334155'
+    };
+
+    const ACCESSORIES = [
+      { id: 'none',     label: '無配件',   icon: '🚫' },
+      { id: 'crown',    label: '小皇冠',   icon: '👑' },
+      { id: 'bow',      label: '蝴蝶結',   icon: '🎀' },
+      { id: 'hat',      label: '旅行草帽', icon: '👒' },
+      { id: 'backpack', label: '後背包',   icon: '🎒' },
+      { id: 'cat',      label: '貓耳髮箍', icon: '🐱' }
+    ];
+
     const POLAROID_SLOTS = [
       { left: '2%',  top: '10%', rot: -10, z: 10 },
       { left: '24%', top: '8%',  rot: 5,   z: 11 },
@@ -477,6 +623,9 @@
     let currentPageIdx = 0;
     let filterOwnerId = null;
     let selectedFrameStyle = 'white';
+    let selectedJoinFrame = 'cream';
+    let selectedAccessory = 'none';
+    let selectedJoinAccessory = 'none';
     let cardVisible = true;
     let globeInstance = null;
 
@@ -486,7 +635,10 @@
     let activeMapFilter = 'all';
 
     async function boot() {
-      initFramePicker();
+      initFramePicker('framePicker', 'fp', id => selectFrame(id));
+      initFramePicker('joinFramePicker', 'jfp', id => selectJoinFrame(id));
+      initAccPicker('accPicker', 'acc', id => selectAccessory(id));
+      initAccPicker('joinAccPicker', 'jacc', id => selectJoinAccessory(id));
       updateAuthUI();
 
       if (!GAS_URL || GAS_URL.includes('請貼上你的')) {
@@ -505,6 +657,7 @@
       }
       renderTripQuickList();
       initGlobe(DB.trips);
+      if (currentTripId) renderNotebookPage();
     }
 
     async function initGlobe(trips) {
@@ -598,6 +751,75 @@
       return `<div title="${user.name}" class="${sizeClass} rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] flex items-center justify-center border-2 border-white shadow">${ch}</div>`;
     }
 
+    function getAccessorySvg(type) {
+      if (type === 'crown') {
+        return `<svg class="chibi-acc-top" viewBox="0 0 40 24">
+          <path d="M5 20 L8 7 L15 14 L20 4 L25 14 L32 7 L35 20 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="20" cy="4" r="2" fill="#fef08a"/>
+        </svg>`;
+      }
+      if (type === 'bow') {
+        return `<svg class="chibi-acc-top" viewBox="0 0 40 24">
+          <path d="M20 13 L8 6 C4 9 4 17 8 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/>
+          <path d="M20 13 L32 6 C36 9 36 17 32 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/>
+          <circle cx="20" cy="13" r="4" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (type === 'hat') {
+        return `<svg class="chibi-acc-top" viewBox="0 0 44 22">
+          <ellipse cx="22" cy="17" rx="20" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.5"/>
+          <path d="M12 16 C12 7 32 7 32 16" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/>
+          <path d="M13 13 Q22 15.5 31 13" stroke="#e11d48" stroke-width="2.5" fill="none"/>
+        </svg>`;
+      }
+      if (type === 'cat') {
+        return `<svg class="chibi-acc-top" viewBox="0 0 44 24">
+          <path d="M8 20 L11 4 L19 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/>
+          <path d="M36 20 L33 4 L25 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/>
+        </svg>`;
+      }
+      if (type === 'backpack') {
+        return `<svg class="chibi-acc-back" viewBox="0 0 48 30">
+          <rect x="6" y="4" width="36" height="24" rx="8" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/>
+          <rect x="13" y="13" width="22" height="10" rx="3" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    function renderChibiWalker(user) {
+      const shirt = SHIRT_COLORS[String(user.frame_style || 'white').toLowerCase()] || '#f59e0b';
+      const accSvg = getAccessorySvg(user.accessory || 'none');
+      const headInner = user.avatar_url
+        ? `<img src="${user.avatar_url}" alt="${user.name || ''}" />`
+        : `<div class="w-full h-full flex items-center justify-center text-slate-950 font-extrabold text-lg">${(user.name || user.user_id || '?')[0]}</div>`;
+
+      return `
+        <div class="chibi-walker" title="${user.name || ''}">
+          ${accSvg}
+          <div class="chibi-head">${headInner}</div>
+          <svg class="chibi-body-svg" viewBox="0 0 52 42" fill="none">
+            <g class="chibi-arm-l">
+              <line x1="18" y1="8" x2="7" y2="20" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="6" cy="21" r="3" fill="#fef3c7" stroke="#334155" stroke-width="1"/>
+            </g>
+            <g class="chibi-arm-r">
+              <line x1="34" y1="8" x2="45" y2="20" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="46" cy="21" r="3" fill="#fef3c7" stroke="#334155" stroke-width="1"/>
+            </g>
+            <g class="chibi-leg-l">
+              <line x1="22" y1="24" x2="18" y2="37" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="17" cy="38" rx="4.5" ry="2.5" fill="#1e293b"/>
+            </g>
+            <g class="chibi-leg-r">
+              <line x1="30" y1="24" x2="34" y2="37" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="35" cy="38" rx="4.5" ry="2.5" fill="#1e293b"/>
+            </g>
+            <rect x="16" y="3" width="20" height="23" rx="9" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
+          </svg>
+        </div>`;
+    }
+
     function launchTripAnimation(tripId) {
       const trip = DB.trips.find(t => t.trip_id === tripId);
       if (!trip) return;
@@ -608,8 +830,8 @@
       document.getElementById('travelDestLabel').textContent = trip.trip_name;
 
       squad.style.left = '3.5rem';
-      squad.innerHTML = (members.length ? members : [{ name: '旅人', user_id: 'A' }]).map((m, idx) =>
-        `<div class="traveler-avatar" style="animation-delay:${idx * 0.12}s">${renderMiniAvatar(m, 'w-11 h-11')}</div>`
+      squad.innerHTML = (members.length ? members : [{ name: '旅人', user_id: 'A', frame_style: 'cream', accessory: 'hat' }]).map((m, idx) =>
+        `<div style="animation-delay:${idx * 0.1}s">${renderChibiWalker(m)}</div>`
       ).join('');
 
       overlay.classList.remove('hidden');
@@ -664,6 +886,9 @@
       document.getElementById('nbTripBadge').style.background = badgeColor;
       document.getElementById('mapTripBadge').textContent = badgeText;
       document.getElementById('mapTripBadge').style.background = badgeColor;
+
+      const canEdit = hasEditPermission(tripId);
+      document.getElementById('btnJoinTripMap').classList.toggle('hidden', canEdit);
 
       renderMembersBar();
       renderMapFilterBar();
@@ -752,6 +977,8 @@
       document.getElementById('btnUploadMedia').classList.toggle('hidden', !canEdit);
       document.getElementById('btnAddPage').classList.toggle('hidden', !canEdit);
       document.getElementById('btnEditPage').classList.toggle('hidden', !canEdit);
+      document.getElementById('btnJoinTrip').classList.toggle('hidden', canEdit);
+      document.getElementById('btnJoinTripMap').classList.toggle('hidden', canEdit);
 
       if (!currentPages.length) {
         document.getElementById('nbCounter').textContent = '0 / 0';
@@ -774,18 +1001,21 @@
       let items = DB.media.filter(m => String(m.page_id) === String(page.page_id));
       if (filterOwnerId) items = items.filter(m => m.owner_id === filterOwnerId);
 
+      const trip = DB.trips.find(t => t.trip_id === currentTripId);
+      const isTripOwner = currentUser && trip && String(trip.owner_id) === String(currentUser.user_id);
+
       const stage = document.getElementById('polaroidStage');
       stage.innerHTML = items.map((m, i) => {
         const owner = DB.users.find(u => u.user_id === m.owner_id) || { frame_style: 'white', name: m.owner_id };
         const frameClass = `frame-${String(owner.frame_style || 'white').toLowerCase()}`;
-        const canDeleteMedia = currentUser && (currentUser.is_admin || currentUser.user_id === m.owner_id);
+        const canDeleteMedia = currentUser && (currentUser.is_admin || isTripOwner || currentUser.user_id === m.owner_id);
         const slot = POLAROID_SLOTS[i % POLAROID_SLOTS.length];
         const shiftX = i >= 10 ? ((i % 3) * 3 - 3) : 0;
         const shiftY = i >= 10 ? ((i % 2) * 4 - 2) : 0;
         const rot = randomize ? Math.floor(Math.random() * 22 - 11) : slot.rot + (i >= 10 ? (i % 2 === 0 ? 4 : -4) : 0);
         const left = randomize ? `${Math.floor(Math.random() * 72 + 2)}%` : `calc(${slot.left} + ${shiftX}%)`;
         const top = randomize ? `${Math.floor(Math.random() * 58 + 8)}%` : `calc(${slot.top} + ${shiftY}%)`;
-        const safeZ = Math.min(35, slot.z + i); // 層級鎖在 35 以下，永遠低於置中文字卡 (z-50)
+        const safeZ = Math.min(35, slot.z + i);
 
         return `
           <div class="polaroid-card ${frameClass}" onclick="openLightbox('${m.src}','${m.type}','${String(owner.frame_style || 'white').toLowerCase()}')"
@@ -805,6 +1035,8 @@
     function hasEditPermission(tripId) {
       if (!currentUser) return false;
       if (currentUser.is_admin) return true;
+      const trip = DB.trips.find(t => t.trip_id === tripId);
+      if (trip && String(trip.owner_id) === String(currentUser.user_id)) return true;
       return (currentUser.allowed_trips || []).includes(tripId);
     }
 
@@ -833,20 +1065,120 @@
       } else alert(json.message || '登入失敗');
     }
 
-    function initFramePicker() {
-      const box = document.getElementById('framePicker');
+    function openJoinTripModal() {
+      const trip = DB.trips.find(t => t.trip_id === currentTripId);
+      document.getElementById('joinTripHint').textContent = `輸入「${trip?.trip_name || currentTripId}」創建者提供的專屬授權碼，加入後即可一起上傳照片與編輯內容。`;
+      if (currentUser) {
+        document.getElementById('joinUserId').value = currentUser.user_id;
+        document.getElementById('joinUserName').value = currentUser.name;
+        selectJoinFrame(currentUser.frame_style || 'cream');
+        selectJoinAccessory(currentUser.accessory || 'none');
+      } else {
+        selectJoinFrame('cream');
+        selectJoinAccessory('none');
+      }
+      openModal('joinTripModal');
+    }
+
+    async function submitJoinTrip() {
+      const btn = document.getElementById('btnSubmitJoin');
+      const invite_code = document.getElementById('joinInviteCode').value.trim();
+      const user_id = document.getElementById('joinUserId').value.trim();
+      const name = document.getElementById('joinUserName').value.trim();
+      if (!invite_code || !user_id || !name) {
+        return alert('請填寫主題授權碼、您的個人代號與顯示暱稱');
+      }
+      btn.textContent = '驗證中...';
+      try {
+        const fileInput = document.getElementById('joinAvatarInput');
+        let avatarBase64 = null, avatarMime = null, avatarName = null;
+        if (fileInput.files[0]) {
+          const file = fileInput.files[0];
+          avatarBase64 = await fileToBase64(file);
+          avatarMime = file.type;
+          avatarName = file.name;
+        }
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'joinTripByCode',
+            trip_id: currentTripId,
+            invite_code,
+            user_id,
+            name,
+            frame_style: selectedJoinFrame,
+            accessory: selectedJoinAccessory,
+            avatarBase64, avatarMime, avatarName
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          currentUser = json.user;
+          localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
+          updateAuthUI();
+          closeModal('joinTripModal');
+          alert(`✅ 歡迎「${currentUser.name}」加入協作！現在您可以上傳照片與編輯了。`);
+          await boot();
+        } else {
+          alert(json.message || '加入失敗');
+        }
+      } catch (err) {
+        alert('連線錯誤：' + err.message);
+      } finally {
+        btn.textContent = '驗證授權碼並加入';
+      }
+    }
+
+    function initFramePicker(containerId, prefix, onPick) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
       box.innerHTML = FRAME_STYLES.map(f => `
-        <button type="button" onclick="selectFrame('${f.id}')" id="fp_${f.id}"
+        <button type="button" onclick="window._pick_${prefix}('${f.id}')" id="${prefix}_${f.id}"
           class="frame-${f.id} p-2 rounded-lg text-[11px] font-bold border-2 border-transparent shadow hover:scale-105 transition">
           ${f.label}
         </button>`).join('');
+      window[`_pick_${prefix}`] = onPick;
     }
     function selectFrame(id) {
       selectedFrameStyle = String(id).toLowerCase();
       FRAME_STYLES.forEach(f => {
-        document.getElementById(`fp_${f.id}`).classList.toggle('border-amber-400', f.id === selectedFrameStyle);
+        const el = document.getElementById(`fp_${f.id}`);
+        if (el) el.classList.toggle('border-amber-400', f.id === selectedFrameStyle);
       });
     }
+    function selectJoinFrame(id) {
+      selectedJoinFrame = String(id).toLowerCase();
+      FRAME_STYLES.forEach(f => {
+        const el = document.getElementById(`jfp_${f.id}`);
+        if (el) el.classList.toggle('border-amber-400', f.id === selectedJoinFrame);
+      });
+    }
+
+    function initAccPicker(containerId, prefix, onPick) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = ACCESSORIES.map(a => `
+        <button type="button" onclick="window._pick_${prefix}('${a.id}')" id="${prefix}_${a.id}"
+          class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border-2 border-transparent text-slate-200 hover:bg-slate-700 transition">
+          ${a.icon} ${a.label}
+        </button>`).join('');
+      window[`_pick_${prefix}`] = onPick;
+    }
+    function selectAccessory(id) {
+      selectedAccessory = id || 'none';
+      ACCESSORIES.forEach(a => {
+        const el = document.getElementById(`acc_${a.id}`);
+        if (el) el.classList.toggle('border-amber-400', a.id === selectedAccessory);
+      });
+    }
+    function selectJoinAccessory(id) {
+      selectedJoinAccessory = id || 'none';
+      ACCESSORIES.forEach(a => {
+        const el = document.getElementById(`jacc_${a.id}`);
+        if (el) el.classList.toggle('border-amber-400', a.id === selectedJoinAccessory);
+      });
+    }
+
     async function submitProfile() {
       const btn = document.getElementById('btnSaveProfile');
       btn.textContent = '儲存中...';
@@ -865,6 +1197,7 @@
           user_id: currentUser.user_id,
           name: document.getElementById('profNameInput').value.trim() || currentUser.name,
           frame_style: selectedFrameStyle,
+          accessory: selectedAccessory,
           avatarBase64, avatarMime, avatarName
         })
       });
@@ -883,17 +1216,20 @@
       const trip = {
         trip_id: document.getElementById('newTripId').value.trim(),
         trip_name: document.getElementById('newTripName').value.trim(),
+        invite_code: document.getElementById('newTripInviteCode').value.trim(),
         country_code: document.getElementById('newTripCountry').value.trim().toUpperCase(),
         color: document.getElementById('newTripColor').value
       };
-      if (!trip.trip_id || !trip.trip_name) return alert('請填寫代號與名稱');
+      if (!trip.trip_id || !trip.trip_name || !trip.invite_code) {
+        return alert('請填寫主題代號、主題名稱與共同授權碼');
+      }
       const res = await fetch(GAS_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'addTrip', owner_id: currentUser.user_id, data: trip })
       });
       const json = await res.json();
       if (json.status === 'success') {
-        alert('✅ 已建立新主題並於 Google Drive 建好專屬資料夾！');
+        alert(`✅ 已建立「${trip.trip_name}」！\n專屬共同授權碼：${trip.invite_code}\n（可傳給協作者點選「🤝 加入協作」）`);
         closeModal('addTripModal');
         await boot();
       } else alert(json.message);
@@ -953,7 +1289,6 @@
       } else alert(json.message);
     }
 
-    // 多選批次上傳照片／影片（支援 Shift / Ctrl 多選）
     async function handleCloudUpload(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length || !currentPages[currentPageIdx]) return;
@@ -998,7 +1333,6 @@
       if (successCount > 0) alert(`✅ 已成功上傳 ${successCount} / ${files.length} 個檔案！`);
     }
 
-    // 刪除單張照片／影片
     async function deleteMediaItem(mediaId) {
       if (!confirm('確定要刪除這張照片／影片嗎？（會同步移至 Google Drive 垃圾桶）')) return;
       const res = await fetch(GAS_URL, {
@@ -1012,7 +1346,6 @@
       } else alert(json.message || '刪除失敗');
     }
 
-    // 刪除目前這一頁
     async function deleteCurrentPage() {
       const page = currentPages[currentPageIdx];
       if (!page) return;
@@ -1037,45 +1370,6 @@
       } else alert(json.message || '刪除失敗');
     }
 
-    // 匯出當下簡報畫面（PDF 直接呼叫瀏覽器原生列印保留照片與文字）
-    async function exportCurrentSlide(format = 'png') {
-      if (format === 'pdf') {
-        window.print();
-        return;
-      }
-
-      const target = document.getElementById('notebookView');
-      const page = currentPages[currentPageIdx];
-      const fileName = `${page?.order || currentPageIdx + 1}_${(page?.title || 'slide').replace(/[\\/:*?"<>|]/g, '_')}`;
-
-      const topControls = document.getElementById('nbTopControls');
-      const membersBar = document.getElementById('nbMembersBar');
-      const bottomBar = document.getElementById('nbBottomBar');
-      if (topControls) topControls.style.visibility = 'hidden';
-      if (membersBar) membersBar.style.visibility = 'hidden';
-      if (bottomBar) bottomBar.style.visibility = 'hidden';
-
-      try {
-        const canvas = await html2canvas(target, {
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: '#090e1a',
-          scale: 2
-        });
-        const imgData = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = imgData;
-        a.download = `${fileName}.png`;
-        a.click();
-      } catch (err) {
-        alert('匯出截圖失敗（Google Drive 圖片有跨域限制），建議改用「📑 匯出 PDF」或 Windows 的 Win + Shift + S 截圖。');
-      } finally {
-        if (topControls) topControls.style.visibility = 'visible';
-        if (membersBar) membersBar.style.visibility = 'visible';
-        if (bottomBar) bottomBar.style.visibility = 'visible';
-      }
-    }
-
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1088,6 +1382,7 @@
       if (id === 'profileModal' && currentUser) {
         document.getElementById('profNameInput').value = currentUser.name || '';
         selectFrame(currentUser.frame_style || 'white');
+        selectAccessory(currentUser.accessory || 'none');
       }
       document.getElementById(id).classList.remove('hidden');
       document.getElementById(id).classList.add('flex');
