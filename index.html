@@ -14,7 +14,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     * { box-sizing: border-box; }
-    /* Leaflet 地圖免費深色濾鏡 */
     #regionMap .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
     }
@@ -71,7 +70,7 @@
     }
     .polaroid-card:hover {
       transform: rotate(0deg) scale(1.16) !important;
-      z-index: 40 !important; /* 最高 40，永遠在置中文字卡 (z-50) 下方 */
+      z-index: 40 !important;
       box-shadow: 0 28px 65px rgba(0,0,0,0.85);
     }
     .polaroid-card img, .polaroid-card iframe {
@@ -90,7 +89,6 @@
       .polaroid-caption { bottom: 7px; left: 12px; right: 12px; font-size: 12px; }
     }
 
-    /* 置中毛玻璃資訊卡 */
     .glass-card {
       background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(14px);
@@ -99,7 +97,6 @@
       box-shadow: 0 20px 60px rgba(0,0,0,0.7);
     }
 
-    /* Leaflet 自訂編號圖釘 */
     .custom-pin {
       width: 30px; height: 30px; border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg); border: 2px solid #fff;
@@ -110,148 +107,46 @@
       transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 12px;
     }
 
-    /* ===== Q 版大頭人「起步走」動畫（揮手＋踏步＋彈跳＋小配件）===== */
+    /* ===== Q 版大頭人「起步走」動畫 ===== */
     .chibi-walker {
-      position: relative;
-      width: 58px;
-      height: 82px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      position: relative; width: 58px; height: 82px;
+      display: flex; flex-direction: column; align-items: center;
       animation: chibiBounce 0.45s infinite ease-in-out;
     }
     .chibi-head {
-      position: relative;
-      z-index: 20;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2.5px solid #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
-      background: #f59e0b;
+      position: relative; z-index: 20; width: 48px; height: 48px;
+      border-radius: 50%; overflow: hidden; border: 2.5px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45); background: #f59e0b;
       animation: headBob 0.9s infinite ease-in-out;
     }
-    .chibi-head img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .chibi-body-svg {
-      position: relative;
-      z-index: 10;
-      margin-top: -8px;
-      width: 52px;
-      height: 42px;
-      overflow: visible;
-    }
-    .chibi-acc-top {
-      position: absolute;
-      top: -15px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
-      width: 38px;
-      height: 22px;
-      pointer-events: none;
-    }
-    .chibi-acc-back {
-      position: absolute;
-      top: 38px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 5;
-      width: 48px;
-      height: 30px;
-      pointer-events: none;
-    }
-    .chibi-arm-l {
-      transform-origin: 18px 8px;
-      animation: swingFwd 0.45s infinite alternate ease-in-out;
-    }
-    .chibi-arm-r {
-      transform-origin: 34px 8px;
-      animation: swingBack 0.45s infinite alternate ease-in-out;
-    }
-    .chibi-leg-l {
-      transform-origin: 22px 24px;
-      animation: swingBack 0.45s infinite alternate ease-in-out;
-    }
-    .chibi-leg-r {
-      transform-origin: 30px 24px;
-      animation: swingFwd 0.45s infinite alternate ease-in-out;
-    }
-    @keyframes chibiBounce {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-7px); }
-    }
-    @keyframes headBob {
-      0%, 100% { transform: rotate(-4deg); }
-      50%      { transform: rotate(4deg); }
-    }
-    @keyframes swingFwd {
-      from { transform: rotate(-32deg); }
-      to   { transform: rotate(32deg); }
-    }
-    @keyframes swingBack {
-      from { transform: rotate(32deg); }
-      to   { transform: rotate(-32deg); }
-    }
-    #travelOverlay {
-      background: rgba(6, 9, 19, 0.72);
-      backdrop-filter: blur(6px);
-    }
+    .chibi-head img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chibi-body-svg { position: relative; z-index: 10; margin-top: -8px; width: 52px; height: 42px; overflow: visible; }
+    .chibi-acc-top { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); z-index: 30; width: 38px; height: 22px; pointer-events: none; }
+    .chibi-acc-back { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); z-index: 5; width: 48px; height: 30px; pointer-events: none; }
+    .chibi-arm-l { transform-origin: 18px 8px; animation: swingFwd 0.45s infinite alternate ease-in-out; }
+    .chibi-arm-r { transform-origin: 34px 8px; animation: swingBack 0.45s infinite alternate ease-in-out; }
+    .chibi-leg-l { transform-origin: 22px 24px; animation: swingBack 0.45s infinite alternate ease-in-out; }
+    .chibi-leg-r { transform-origin: 30px 24px; animation: swingFwd 0.45s infinite alternate ease-in-out; }
+    @keyframes chibiBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes headBob { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes swingFwd { from { transform: rotate(-32deg); } to { transform: rotate(32deg); } }
+    @keyframes swingBack { from { transform: rotate(32deg); } to { transform: rotate(-32deg); } }
+    #travelOverlay { background: rgba(6, 9, 19, 0.72); backdrop-filter: blur(6px); }
 
-    /* 3D 地球儀發光圖釘 */
-    .globe-pin {
-      display: flex; flex-direction: column; align-items: center;
-      cursor: pointer; pointer-events: auto;
-      transition: transform 0.2s ease;
-    }
+    .globe-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; pointer-events: auto; transition: transform 0.2s ease; }
     .globe-pin:hover { transform: scale(1.2); }
-    .globe-pin-dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 0 18px currentColor, 0 0 6px #fff;
-    }
-    .globe-pin-label {
-      margin-top: 3px; padding: 2px 7px; border-radius: 999px;
-      background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.25);
-      font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap;
-    }
+    .globe-pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 18px currentColor, 0 0 6px #fff; }
+    .globe-pin-label { margin-top: 3px; padding: 2px 7px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.25); font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 3px; }
 
-    /* ===== 專屬列印 / 另存 PDF 樣式（保留 Google Drive 照片與置中文字卡）===== */
-    @page {
-      size: A4 landscape;
-      margin: 0;
-    }
+    @page { size: A4 landscape; margin: 0; }
     @media print {
-      body, html {
-        height: 100% !important;
-        overflow: hidden !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      header,
-      #nbTopControls,
-      #nbMembersBar,
-      #nbBottomBar,
-      .polaroid-card button {
-        display: none !important;
-      }
-      #notebookView {
-        display: block !important;
-        width: 100vw !important;
-        height: 100vh !important;
-      }
-      #infoCard {
-        position: fixed !important;
-        left: 50% !important;
-        top: 50% !important;
-        transform: translate(-50%, -50%) !important;
-        background: rgba(15, 23, 42, 0.92) !important;
-      }
+      body, html { height: 100% !important; overflow: hidden !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      header, #nbTopControls, #nbMembersBar, #nbBottomBar, .polaroid-card button { display: none !important; }
+      #notebookView { display: block !important; width: 100vw !important; height: 100vh !important; }
+      #infoCard { position: fixed !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; background: rgba(15, 23, 42, 0.92) !important; }
     }
   </style>
 </head>
@@ -268,7 +163,6 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-      <!-- 進入主題後顯示的雙模式切換 -->
       <div id="modeSwitchGroup" class="hidden flex items-center bg-slate-800 rounded-lg p-0.5 border border-white/10">
         <button id="btnModeMap" onclick="switchNotebookMode('map')" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500 text-slate-950 transition whitespace-nowrap">🗺️ 地圖</button>
         <button id="btnModeSlide" onclick="switchNotebookMode('slide')" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">🎞️ 簡報</button>
@@ -327,7 +221,7 @@
       </div>
     </div>
 
-    <!-- VIEW 2: 區域地圖模式 (Leaflet + 主題分類篩選) -->
+    <!-- VIEW 2: 區域地圖模式 -->
     <div id="mapView" class="hidden w-full h-full relative">
       <div id="regionMap" class="w-full h-full z-10"></div>
 
@@ -338,6 +232,12 @@
           <button onclick="openJoinTripModal()" id="btnJoinTripMap" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">
             🤝 加入協作
           </button>
+          <button onclick="triggerExportTrip()" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600/90 hover:bg-amber-500 text-white transition">
+            📦 打包帶走
+          </button>
+          <button onclick="toggleCurrentTripStatus()" id="btnToggleTripStatusMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 hover:bg-rose-600 text-white transition">
+            🔒 關閉主題
+          </button>
         </div>
         <div id="mapFilterBar" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -347,7 +247,6 @@
     <div id="notebookView" class="hidden w-full h-full relative">
       <div id="polaroidStage" class="polaroid-stage"></div>
 
-      <!-- 左上角控制列 -->
       <div id="nbTopControls" class="absolute top-3 left-3 right-3 sm:right-auto z-[55] flex flex-wrap items-center gap-1.5 sm:gap-2">
         <span id="nbTripBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow-lg bg-amber-500 text-slate-950"></span>
         <span id="nbCounter" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
@@ -367,17 +266,20 @@
         <button onclick="toggleInfoCard()" id="btnToggleCard" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 transition">
           👁️ 隱藏文字卡
         </button>
+        <button onclick="triggerExportTrip()" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-600/90 hover:bg-amber-500 text-white shadow-lg transition">
+          📦 打包帶走
+        </button>
         <button onclick="window.print()" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white shadow-lg transition">
           📑 匯出 PDF
         </button>
+        <button onclick="toggleCurrentTripStatus()" id="btnToggleTripStatus" class="hidden px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-700 hover:bg-rose-600 text-white shadow-lg transition">
+          🔒 關閉主題
+        </button>
       </div>
 
-      <!-- 右上角：該趟旅程專屬協作成員頭像徽章 -->
       <div id="nbMembersBar" class="absolute top-20 right-3 sm:top-3 sm:right-3 z-[55] flex items-center gap-1.5 glass-card rounded-full px-2.5 py-1"></div>
 
-      <!-- 正中間置中毛玻璃文字卡 (z-50 永遠浮在照片上方) -->
       <div id="infoCard" class="glass-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90vw] md:w-[70vw] h-[64vh] rounded-2xl p-5 sm:p-8 flex flex-col justify-between overflow-y-auto transition-all duration-300">
-        <!-- 瀏覽模式 -->
         <div id="cardReadMode" class="flex-1 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -401,7 +303,6 @@
           </div>
         </div>
 
-        <!-- 編輯模式（含刪除此頁） -->
         <div id="cardEditMode" class="hidden flex-1 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-amber-400">✏️ 編輯本頁（直接同步至 Google Sheets）</h3>
@@ -418,7 +319,6 @@
         </div>
       </div>
 
-      <!-- 底部翻頁列 -->
       <div id="nbBottomBar" class="absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 border-t border-white/10 px-4 flex items-center justify-between z-[55]">
         <button onclick="prevPage()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">◀ 上一頁</button>
         <div class="flex-1 mx-4 h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -440,7 +340,7 @@
   <div id="loginModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-sm">
       <h3 class="text-lg font-bold text-amber-400 mb-2">🔐 個人帳號登入</h3>
-      <p class="text-xs text-slate-300 mb-4">請輸入您的個人代號、Email 或授權碼（若要加入朋友的主題，可點進該主題後按「🤝 加入協作」）。</p>
+      <p class="text-xs text-slate-300 mb-4">請輸入您的個人代號、Email 或授權碼。</p>
       <input id="loginCodeInput" type="text" placeholder="請輸入個人代號 / Email" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white mb-4" />
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('loginModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
@@ -449,11 +349,24 @@
     </div>
   </div>
 
+  <!-- Modal: 打包帶走驗證碼輸入 -->
+  <div id="exportModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-6 w-full max-w-sm">
+      <h3 class="text-lg font-bold text-amber-400 mb-2">📦 打包帶走（離線旅遊手帳）</h3>
+      <p id="exportModalHint" class="text-xs text-slate-300 mb-4">付費會員可直接下載；一般成員請輸入創立者提供的「打包解鎖驗證碼」。</p>
+      <input id="exportCodeInput" type="text" placeholder="請輸入解鎖驗證碼（如 VIP-SPAIN）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/50 text-sm text-white mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('exportModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
+        <button id="btnConfirmExport" onclick="confirmExportTrip()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">驗證並下載</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: 協作者自助加入 / 創建者新增協作者 -->
   <div id="joinTripModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
       <h3 class="text-lg font-bold text-amber-400 mb-1">🤝 加入 / 新增本主題協作者</h3>
-      <p id="joinTripHint" class="text-xs text-slate-300 mb-4">輸入創建者提供的「主題共同授權碼」，並設定協作者的個人資訊。</p>
+      <p id="joinTripHint" class="text-xs text-slate-300 mb-4"></p>
       <div class="space-y-3 text-sm">
         <div>
           <label class="text-xs text-amber-300 block mb-1">主題共同授權碼（必填）</label>
@@ -473,7 +386,7 @@
             <input id="joinAvatarInput" type="file" accept="image/*" class="text-xs text-slate-300" />
           </div>
           <div>
-            <label class="text-xs text-slate-400 block mb-1">選擇專屬拍立得邊框花色（也決定 Q 版小人衣服顏色）</label>
+            <label class="text-xs text-slate-400 block mb-1">選擇專屬拍立得邊框花色（也決定 Q 版衣服顏色）</label>
             <div id="joinFramePicker" class="grid grid-cols-4 gap-2"></div>
           </div>
           <div>
@@ -489,7 +402,7 @@
     </div>
   </div>
 
-  <!-- Modal: 個人設定（頭像 + 8款拍立得花色 + 6款 Q 版配件 + 登出） -->
+  <!-- Modal: 個人設定（頭像 + 花色 + 配件 + 登出） -->
   <div id="profileModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
       <h3 class="text-lg font-bold text-amber-400 mb-3">🎨 我的 Q 版旅人、花色與配件</h3>
@@ -502,7 +415,7 @@
         <input id="profAvatarInput" type="file" accept="image/*" class="text-xs text-slate-300" />
       </div>
       <div class="mb-4">
-        <label class="text-xs text-slate-400 block mb-2">選擇我的專屬拍立得邊框花色（也決定 Q 版衣服顏色）</label>
+        <label class="text-xs text-slate-400 block mb-2">選擇我的專屬拍立得邊框花色</label>
         <div id="framePicker" class="grid grid-cols-4 gap-2"></div>
       </div>
       <div class="mb-5">
@@ -519,23 +432,62 @@
     </div>
   </div>
 
-  <!-- Modal: 新增旅行主題（由創建者設定共同授權碼） -->
-  <div id="addTripModal" class="hidden fixed inset-0 bg-black/75 z-[110] items-center justify-center p-4">
-    <div class="glass-card rounded-2xl p-6 w-full max-w-md">
-      <h3 class="text-lg font-bold text-amber-400 mb-3">➕ 新增旅行主題（自動建雲端資料夾）</h3>
-      <div class="space-y-3 text-sm">
+  <!-- Modal: 新增旅行主題（支援 AI 產生 → 預覽微調 → 確認寫入） -->
+  <div id="addTripModal" class="hidden fixed inset-0 bg-black/80 z-[110] items-center justify-center p-4">
+    <div id="addTripModalBox" class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] flex flex-col transition-all duration-300">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <h3 id="addTripModalTitle" class="text-lg font-bold text-amber-400">➕ 新增旅行主題（自動建雲端資料夾）</h3>
+        <button onclick="closeModal('addTripModal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div id="tripStep1" class="space-y-3 text-sm overflow-y-auto pr-1">
         <input id="newTripId" placeholder="主題英文代號（如 fujian_2027）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <input id="newTripName" placeholder="主題名稱（如 2027 福建藝術研習）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
-        <input id="newTripInviteCode" placeholder="設定本主題共同授權碼（供協作者加入，如 FUJIAN-2027）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/60 text-white" />
+        <input id="newTripInviteCode" placeholder="設定本主題共同授權碼（如 FUJIAN-2027）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/60 text-white" />
+        <input id="newTripExportCode" placeholder="打包解鎖驗證碼（選填，如 VIP-FUJIAN）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/50 text-white" />
         <input id="newTripCountry" placeholder="3碼國家代碼點亮地球儀（如 ESP, CHN, TUR）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white uppercase" />
+        <div>
+          <label class="text-xs text-amber-300 block mb-1">✨ AI 自動產生站點（選填：貼上行程大綱或景點清單）</label>
+          <textarea id="newTripRawText" rows="4" placeholder="例如：&#10;D1 泉州開元寺、西街、蟳埔村&#10;D2 福州三坊七巷、南后街..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-xs text-white"></textarea>
+        </div>
         <div class="flex items-center gap-2">
           <label class="text-xs text-slate-400">主題顏色：</label>
           <input id="newTripColor" type="color" value="#f59e0b" class="w-10 h-8 rounded cursor-pointer bg-transparent" />
         </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
+          <button onclick="closeModal('addTripModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
+          <button id="btnCreateTrip" onclick="handleTripStep1Next()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">下一步 / 建立主題</button>
+        </div>
       </div>
-      <div class="flex justify-end gap-2 mt-5">
-        <button onclick="closeModal('addTripModal')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">取消</button>
-        <button id="btnCreateTrip" onclick="submitNewTrip()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">建立主題</button>
+
+      <div id="tripStep2" class="hidden flex-1 flex flex-col min-h-0">
+        <p class="text-xs text-slate-300 mb-2 shrink-0">
+          AI 已解析出 <b id="previewCount" class="text-amber-400">0</b> 個站點。您可以直接修改文字、分類、經緯度或刪除多餘站點，確認無誤後再寫入資料庫：
+        </p>
+        <div class="flex-1 overflow-auto rounded-xl border border-white/15 bg-slate-900/70">
+          <table class="w-full text-left text-xs min-w-[780px]">
+            <thead class="bg-slate-800 text-amber-300 sticky top-0 z-10">
+              <tr>
+                <th class="p-2 w-12">順序</th>
+                <th class="p-2 w-24">類型</th>
+                <th class="p-2 w-28">分類</th>
+                <th class="p-2 w-40">標題</th>
+                <th class="p-2 w-36">副標題</th>
+                <th class="p-2 w-56">介紹 / 教學重點</th>
+                <th class="p-2 w-24">緯度 / 經度</th>
+                <th class="p-2 w-12 text-center">刪</th>
+              </tr>
+            </thead>
+            <tbody id="aiPreviewTableBody" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-white/10 shrink-0">
+          <button onclick="switchTripModalStep(1)" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">◀ 返回修改行程</button>
+          <div class="flex gap-2">
+            <button onclick="addBlankPreviewRow()" class="px-3 py-1.5 rounded-lg text-xs bg-sky-700/80 hover:bg-sky-600 text-white">➕ 手動補一列</button>
+            <button id="btnConfirmSaveTrip" onclick="confirmSaveTripWithPages()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">✅ 確認寫入資料庫</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -546,7 +498,7 @@
       <h3 class="text-lg font-bold text-amber-400 mb-3">📄 新增手帳頁面（站點或純簡介頁）</h3>
       <div class="space-y-2.5 text-sm">
         <select id="newPageType" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white">
-          <option value="slide">純簡介簡報頁（如達利／高第／畢卡索簡介）</option>
+          <option value="slide">純簡介簡報頁</option>
           <option value="station">地圖站點頁</option>
         </select>
         <select id="newPageCat" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white">
@@ -582,14 +534,10 @@
     };
 
     const FRAME_STYLES = [
-      { id: 'white',   label: '經典白' },
-      { id: 'cream',   label: '奶油黃' },
-      { id: 'red',     label: '熱戀紅' },
-      { id: 'blue',    label: '地中海藍' },
-      { id: 'polka',   label: '圓圓點點' },
-      { id: 'gingham', label: '復古格紋' },
-      { id: 'sage',    label: '莫蘭迪綠' },
-      { id: 'starry',  label: '星空深藍' }
+      { id: 'white',   label: '經典白' }, { id: 'cream',   label: '奶油黃' },
+      { id: 'red',     label: '熱戀紅' }, { id: 'blue',    label: '地中海藍' },
+      { id: 'polka',   label: '圓圓點點' }, { id: 'gingham', label: '復古格紋' },
+      { id: 'sage',    label: '莫蘭迪綠' }, { id: 'starry',  label: '星空深藍' }
     ];
 
     const SHIRT_COLORS = {
@@ -598,25 +546,17 @@
     };
 
     const ACCESSORIES = [
-      { id: 'none',     label: '無配件',   icon: '🚫' },
-      { id: 'crown',    label: '小皇冠',   icon: '👑' },
-      { id: 'bow',      label: '蝴蝶結',   icon: '🎀' },
-      { id: 'hat',      label: '旅行草帽', icon: '👒' },
-      { id: 'backpack', label: '後背包',   icon: '🎒' },
-      { id: 'cat',      label: '貓耳髮箍', icon: '🐱' }
+      { id: 'none',     label: '無配件',   icon: '🚫' }, { id: 'crown',    label: '小皇冠',   icon: '👑' },
+      { id: 'bow',      label: '蝴蝶結',   icon: '🎀' }, { id: 'hat',      label: '旅行草帽', icon: '👒' },
+      { id: 'backpack', label: '後背包',   icon: '🎒' }, { id: 'cat',      label: '貓耳髮箍', icon: '🐱' }
     ];
 
     const POLAROID_SLOTS = [
-      { left: '2%',  top: '10%', rot: -10, z: 10 },
-      { left: '24%', top: '8%',  rot: 5,   z: 11 },
-      { left: '50%', top: '9%',  rot: -6,  z: 12 },
-      { left: '72%', top: '11%', rot: 9,   z: 13 },
-      { left: '1%',  top: '38%', rot: 7,   z: 14 },
-      { left: '73%', top: '39%', rot: -8,  z: 15 },
-      { left: '3%',  top: '61%', rot: -5,  z: 16 },
-      { left: '26%', top: '63%', rot: 6,   z: 17 },
-      { left: '52%', top: '62%', rot: -7,  z: 18 },
-      { left: '72%', top: '60%', rot: 8,   z: 19 }
+      { left: '2%',  top: '10%', rot: -10, z: 10 }, { left: '24%', top: '8%',  rot: 5,   z: 11 },
+      { left: '50%', top: '9%',  rot: -6,  z: 12 }, { left: '72%', top: '11%', rot: 9,   z: 13 },
+      { left: '1%',  top: '38%', rot: 7,   z: 14 }, { left: '73%', top: '39%', rot: -8,  z: 15 },
+      { left: '3%',  top: '61%', rot: -5,  z: 16 }, { left: '26%', top: '63%', rot: 6,   z: 17 },
+      { left: '52%', top: '62%', rot: -7,  z: 18 }, { left: '72%', top: '60%', rot: 8,   z: 19 }
     ];
 
     let DB = { users: [], trips: [], tripMembers: [], pages: [], media: [] };
@@ -629,9 +569,9 @@
     let selectedJoinFrame = 'cream';
     let selectedAccessory = 'none';
     let selectedJoinAccessory = 'none';
+    let aiPreviewPages = [];
     let cardVisible = true;
     let globeInstance = null;
-
     let regionMap = null;
     let regionMarkers = [];
     let regionPolyline = null;
@@ -655,12 +595,20 @@
         const res = await fetch(`${GAS_URL}?action=getAll&t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success') DB = json;
-      } catch (e) {
-        console.error('載入失敗', e);
-      }
-      renderTripQuickList();
-      initGlobe(DB.trips);
+      } catch (e) { console.error('載入失敗', e); }
+
+      const visibleTrips = getVisibleTrips();
+      renderTripQuickList(visibleTrips);
+      initGlobe(visibleTrips);
       if (currentTripId) renderNotebookPage();
+    }
+
+    function getVisibleTrips() {
+      return DB.trips.filter(t => {
+        if (String(t.status || 'active').toLowerCase() !== 'closed') return true;
+        if (!currentUser) return false;
+        return currentUser.is_admin || String(t.owner_id) === String(currentUser.user_id);
+      });
     }
 
     async function initGlobe(trips) {
@@ -688,15 +636,13 @@
           })
           .polygonSideColor(() => 'rgba(15,23,42,0.4)')
           .polygonStrokeColor(() => 'rgba(255,255,255,0.18)');
-      } catch (e) {
-        console.warn('無法載入迷霧國家圖層', e);
-      }
+      } catch (e) { console.warn('無法載入迷霧國家圖層', e); }
 
       const pins = trips.map(t => {
         const firstStation = DB.pages.find(p => p.trip_id === t.trip_id && p.lat && p.lng);
         return {
-          trip_id: t.trip_id,
-          name: t.trip_name,
+          trip_id: t.trip_id, name: t.trip_name,
+          closed: String(t.status || 'active').toLowerCase() === 'closed',
           color: t.color || '#f59e0b',
           lat: firstStation ? firstStation.lat : (t.start_lat || 41.38),
           lng: firstStation ? firstStation.lng : (t.start_lng || 2.17)
@@ -708,7 +654,7 @@
         .htmlElement(d => {
           const el = document.createElement('div');
           el.className = 'globe-pin';
-          el.innerHTML = `<div class="globe-pin-dot" style="background:${d.color};color:${d.color}"></div><div class="globe-pin-label">${d.name}</div>`;
+          el.innerHTML = `<div class="globe-pin-dot" style="background:${d.closed ? '#64748b' : d.color};color:${d.closed ? '#64748b' : d.color}"></div><div class="globe-pin-label">${d.closed ? '🔒 ' : ''}${d.name}</div>`;
           el.onclick = () => launchTripAnimation(d.trip_id);
           return el;
         });
@@ -718,106 +664,60 @@
       globeInstance.pointOfView({ lat: 28, lng: 90, altitude: 2.2 }, 0);
     }
 
-    function renderTripQuickList() {
+    function renderTripQuickList(trips) {
       const box = document.getElementById('tripQuickList');
-      if (!DB.trips.length) {
+      if (!trips.length) {
         box.innerHTML = `<p class="text-slate-400">尚未建立任何主題，請先登入後點擊「➕ 主題」。</p>`;
         return;
       }
-      box.innerHTML = DB.trips.map(t => {
+      box.innerHTML = trips.map(t => {
         const members = getMembersForTrip(t.trip_id);
+        const isClosed = String(t.status || 'active').toLowerCase() === 'closed';
         return `
-          <div onclick="launchTripAnimation('${t.trip_id}')" class="p-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/90 border border-white/10 cursor-pointer flex items-center justify-between gap-2 transition">
+          <div onclick="launchTripAnimation('${t.trip_id}')" class="p-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/90 border border-white/10 cursor-pointer flex items-center justify-between gap-2 transition ${isClosed ? 'opacity-65' : ''}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.color || '#f59e0b'}"></span>
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${isClosed ? '#64748b' : (t.color || '#f59e0b')}"></span>
               <span class="font-bold text-slate-100 truncate">${t.trip_name}</span>
+              ${isClosed ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0">已關閉</span>' : ''}
             </div>
-            <div class="flex -space-x-1.5 shrink-0">
-              ${members.slice(0, 4).map(m => renderMiniAvatar(m, 'w-5 h-5')).join('')}
-            </div>
+            <div class="flex -space-x-1.5 shrink-0">${members.slice(0, 4).map(m => renderMiniAvatar(m, 'w-5 h-5')).join('')}</div>
           </div>`;
       }).join('');
     }
 
     function getMembersForTrip(tripId) {
-      const ids = DB.tripMembers
-        .filter(m => m.trip_id === tripId && m.status === 'approved')
-        .map(m => m.user_id);
+      const ids = DB.tripMembers.filter(m => m.trip_id === tripId && m.status === 'approved').map(m => m.user_id);
       return DB.users.filter(u => ids.includes(u.user_id));
     }
 
     function renderMiniAvatar(user, sizeClass = 'w-7 h-7') {
-      if (user.avatar_url) {
-        return `<img src="${user.avatar_url}" title="${user.name}" class="${sizeClass} rounded-full object-cover border-2 border-white shadow" />`;
-      }
-      const ch = (user.name || user.user_id || '?')[0];
-      return `<div title="${user.name}" class="${sizeClass} rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] flex items-center justify-center border-2 border-white shadow">${ch}</div>`;
+      if (user.avatar_url) return `<img src="${user.avatar_url}" title="${user.name}" class="${sizeClass} rounded-full object-cover border-2 border-white shadow" />`;
+      return `<div title="${user.name}" class="${sizeClass} rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] flex items-center justify-center border-2 border-white shadow">${(user.name || user.user_id || '?')[0]}</div>`;
     }
 
     function getAccessorySvg(type) {
-      if (type === 'crown') {
-        return `<svg class="chibi-acc-top" viewBox="0 0 40 24">
-          <path d="M5 20 L8 7 L15 14 L20 4 L25 14 L32 7 L35 20 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>
-          <circle cx="20" cy="4" r="2" fill="#fef08a"/>
-        </svg>`;
-      }
-      if (type === 'bow') {
-        return `<svg class="chibi-acc-top" viewBox="0 0 40 24">
-          <path d="M20 13 L8 6 C4 9 4 17 8 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/>
-          <path d="M20 13 L32 6 C36 9 36 17 32 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/>
-          <circle cx="20" cy="13" r="4" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/>
-        </svg>`;
-      }
-      if (type === 'hat') {
-        return `<svg class="chibi-acc-top" viewBox="0 0 44 22">
-          <ellipse cx="22" cy="17" rx="20" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.5"/>
-          <path d="M12 16 C12 7 32 7 32 16" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/>
-          <path d="M13 13 Q22 15.5 31 13" stroke="#e11d48" stroke-width="2.5" fill="none"/>
-        </svg>`;
-      }
-      if (type === 'cat') {
-        return `<svg class="chibi-acc-top" viewBox="0 0 44 24">
-          <path d="M8 20 L11 4 L19 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/>
-          <path d="M36 20 L33 4 L25 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/>
-        </svg>`;
-      }
-      if (type === 'backpack') {
-        return `<svg class="chibi-acc-back" viewBox="0 0 48 30">
-          <rect x="6" y="4" width="36" height="24" rx="8" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/>
-          <rect x="13" y="13" width="22" height="10" rx="3" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5"/>
-        </svg>`;
-      }
+      if (type === 'crown') return `<svg class="chibi-acc-top" viewBox="0 0 40 24"><path d="M5 20 L8 7 L15 14 L20 4 L25 14 L32 7 L35 20 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="20" cy="4" r="2" fill="#fef08a"/></svg>`;
+      if (type === 'bow') return `<svg class="chibi-acc-top" viewBox="0 0 40 24"><path d="M20 13 L8 6 C4 9 4 17 8 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><path d="M20 13 L32 6 C36 9 36 17 32 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><circle cx="20" cy="13" r="4" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/></svg>`;
+      if (type === 'hat') return `<svg class="chibi-acc-top" viewBox="0 0 44 22"><ellipse cx="22" cy="17" rx="20" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.5"/><path d="M12 16 C12 7 32 7 32 16" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/><path d="M13 13 Q22 15.5 31 13" stroke="#e11d48" stroke-width="2.5" fill="none"/></svg>`;
+      if (type === 'cat') return `<svg class="chibi-acc-top" viewBox="0 0 44 24"><path d="M8 20 L11 4 L19 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/><path d="M36 20 L33 4 L25 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/></svg>`;
+      if (type === 'backpack') return `<svg class="chibi-acc-back" viewBox="0 0 48 30"><rect x="6" y="4" width="36" height="24" rx="8" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/><rect x="13" y="13" width="22" height="10" rx="3" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5"/></svg>`;
       return '';
     }
 
     function renderChibiWalker(user) {
       const shirt = SHIRT_COLORS[String(user.frame_style || 'white').toLowerCase()] || '#f59e0b';
-      const accSvg = getAccessorySvg(user.accessory || 'none');
       const headInner = user.avatar_url
         ? `<img src="${user.avatar_url}" alt="${user.name || ''}" />`
         : `<div class="w-full h-full flex items-center justify-center text-slate-950 font-extrabold text-lg">${(user.name || user.user_id || '?')[0]}</div>`;
-
       return `
         <div class="chibi-walker" title="${user.name || ''}">
-          ${accSvg}
+          ${getAccessorySvg(user.accessory || 'none')}
           <div class="chibi-head">${headInner}</div>
           <svg class="chibi-body-svg" viewBox="0 0 52 42" fill="none">
-            <g class="chibi-arm-l">
-              <line x1="18" y1="8" x2="7" y2="20" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="6" cy="21" r="3" fill="#fef3c7" stroke="#334155" stroke-width="1"/>
-            </g>
-            <g class="chibi-arm-r">
-              <line x1="34" y1="8" x2="45" y2="20" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="46" cy="21" r="3" fill="#fef3c7" stroke="#334155" stroke-width="1"/>
-            </g>
-            <g class="chibi-leg-l">
-              <line x1="22" y1="24" x2="18" y2="37" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-              <ellipse cx="17" cy="38" rx="4.5" ry="2.5" fill="#1e293b"/>
-            </g>
-            <g class="chibi-leg-r">
-              <line x1="30" y1="24" x2="34" y2="37" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-              <ellipse cx="35" cy="38" rx="4.5" ry="2.5" fill="#1e293b"/>
-            </g>
+            <g class="chibi-arm-l"><line x1="18" y1="8" x2="7" y2="20" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="21" r="3" fill="#fef3c7" stroke="#334155" stroke-width="1"/></g>
+            <g class="chibi-arm-r"><line x1="34" y1="8" x2="45" y2="20" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="21" r="3" fill="#fef3c7" stroke="#334155" stroke-width="1"/></g>
+            <g class="chibi-leg-l"><line x1="22" y1="24" x2="18" y2="37" stroke="#334155" stroke-width="5" stroke-linecap="round"/><ellipse cx="17" cy="38" rx="4.5" ry="2.5" fill="#1e293b"/></g>
+            <g class="chibi-leg-r"><line x1="30" y1="24" x2="34" y2="37" stroke="#334155" stroke-width="5" stroke-linecap="round"/><ellipse cx="35" cy="38" rx="4.5" ry="2.5" fill="#1e293b"/></g>
             <rect x="16" y="3" width="20" height="23" rx="9" fill="${shirt}" stroke="#1e293b" stroke-width="2"/>
           </svg>
         </div>`;
@@ -831,20 +731,13 @@
       const squad = document.getElementById('travelSquad');
       document.getElementById('travelHeadline').textContent = `出發前往：${trip.trip_name}！`;
       document.getElementById('travelDestLabel').textContent = trip.trip_name;
-
       squad.style.left = '3.5rem';
       squad.innerHTML = (members.length ? members : [{ name: '旅人', user_id: 'A', frame_style: 'cream', accessory: 'hat' }]).map((m, idx) =>
         `<div style="animation-delay:${idx * 0.1}s">${renderChibiWalker(m)}</div>`
       ).join('');
-
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
+      overlay.classList.remove('hidden'); overlay.classList.add('flex');
       setTimeout(() => { squad.style.left = 'calc(100% - 12rem)'; }, 80);
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-        openTripNotebook(tripId);
-      }, 2100);
+      setTimeout(() => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); openTripNotebook(tripId); }, 2100);
     }
 
     function showView(v) {
@@ -852,78 +745,64 @@
       document.getElementById('mapView').classList.toggle('hidden', v !== 'map');
       document.getElementById('notebookView').classList.toggle('hidden', v !== 'notebook');
       document.getElementById('modeSwitchGroup').classList.toggle('hidden', v === 'globe');
-
       document.getElementById('btnModeMap').className = v === 'map'
         ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500 text-slate-950 transition whitespace-nowrap'
         : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white transition whitespace-nowrap';
       document.getElementById('btnModeSlide').className = v === 'notebook'
         ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500 text-slate-950 transition whitespace-nowrap'
         : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white transition whitespace-nowrap';
-
       if (v === 'map' && regionMap) setTimeout(() => regionMap.invalidateSize(), 120);
     }
 
     function switchNotebookMode(mode) {
-      if (mode === 'map') {
-        showView('map');
-        renderRegionMap();
-      } else {
-        showView('notebook');
-        renderNotebookPage();
-      }
+      if (mode === 'map') { showView('map'); renderRegionMap(); }
+      else { showView('notebook'); renderNotebookPage(); }
     }
 
     function openTripNotebook(tripId) {
-      currentTripId = tripId;
-      filterOwnerId = null;
-      activeMapFilter = 'all';
-      currentPages = DB.pages
-        .filter(p => p.trip_id === tripId)
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
+      currentTripId = tripId; filterOwnerId = null; activeMapFilter = 'all';
+      currentPages = DB.pages.filter(p => p.trip_id === tripId).sort((a, b) => (a.order || 0) - (b.order || 0));
       currentPageIdx = 0;
 
       const trip = DB.trips.find(t => t.trip_id === tripId);
-      const badgeText = trip ? trip.trip_name : tripId;
-      const badgeColor = trip?.color || '#f59e0b';
+      const isClosed = trip && String(trip.status || 'active').toLowerCase() === 'closed';
+      const badgeText = (isClosed ? '🔒 ' : '') + (trip ? trip.trip_name : tripId);
+      const badgeColor = isClosed ? '#64748b' : (trip?.color || '#f59e0b');
       document.getElementById('nbTripBadge').textContent = badgeText;
       document.getElementById('nbTripBadge').style.background = badgeColor;
       document.getElementById('mapTripBadge').textContent = badgeText;
       document.getElementById('mapTripBadge').style.background = badgeColor;
 
-      // 永遠顯示「加入協作」按鈕，讓創建者未登出時也能直接幫朋友新增協作者
-      document.getElementById('btnJoinTripMap').classList.remove('hidden');
+      updateTripOwnerButtons(trip);
+      renderMembersBar(); renderMapFilterBar(); showView('map'); renderRegionMap();
+    }
 
-      renderMembersBar();
-      renderMapFilterBar();
-      showView('map');
-      renderRegionMap();
+    function updateTripOwnerButtons(trip) {
+      const canManage = currentUser && trip && (currentUser.is_admin || String(trip.owner_id) === String(currentUser.user_id));
+      const isClosed = trip && String(trip.status || 'active').toLowerCase() === 'closed';
+      const label = isClosed ? '🔓 重新開啟主題' : '🔒 關閉主題';
+      ['btnToggleTripStatus', 'btnToggleTripStatusMap'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !canManage);
+        el.textContent = label;
+      });
     }
 
     function renderMapFilterBar() {
-      const bar = document.getElementById('mapFilterBar');
-      bar.innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
+      document.getElementById('mapFilterBar').innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
         const active = activeMapFilter === key;
         return `<button onclick="setMapFilter('${key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 border border-white/15 hover:bg-slate-700'}" style="${active ? `background:${cfg.color}` : ''}">${cfg.label}</button>`;
       }).join('');
     }
-
-    function setMapFilter(cat) {
-      activeMapFilter = cat;
-      renderMapFilterBar();
-      renderRegionMap();
-    }
+    function setMapFilter(cat) { activeMapFilter = cat; renderMapFilterBar(); renderRegionMap(); }
 
     function renderRegionMap() {
       if (!regionMap) {
         regionMap = L.map('regionMap', { zoomControl: true }).setView([41.4, 2.17], 9);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19
-        }).addTo(regionMap);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(regionMap);
       }
-
-      regionMarkers.forEach(m => regionMap.removeLayer(m));
-      regionMarkers = [];
+      regionMarkers.forEach(m => regionMap.removeLayer(m)); regionMarkers = [];
       if (regionPolyline) { regionMap.removeLayer(regionPolyline); regionPolyline = null; }
 
       const latlngs = [];
@@ -931,57 +810,32 @@
         if (p.type === 'slide' || !p.lat || !p.lng) return;
         const catKey = p.cat || 'master';
         if (activeMapFilter !== 'all' && catKey !== activeMapFilter) return;
-
         const color = (CATEGORIES[catKey] || CATEGORIES.master).color;
-        const icon = L.divIcon({
-          className: '',
-          html: `<div class="custom-pin" style="background:${color}"><span>${p.order || idx + 1}</span></div>`,
-          iconSize: [30, 30], iconAnchor: [15, 30]
-        });
-
+        const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="background:${color}"><span>${p.order || idx + 1}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30] });
         const marker = L.marker([p.lat, p.lng], { icon }).addTo(regionMap);
         marker.bindTooltip(`<b>${p.order || idx + 1}. ${p.title}</b>`, { direction: 'top', offset: [0, -26] });
-        marker.on('click', () => {
-          currentPageIdx = idx;
-          switchNotebookMode('slide');
-        });
-        regionMarkers.push(marker);
-        latlngs.push([p.lat, p.lng]);
+        marker.on('click', () => { currentPageIdx = idx; switchNotebookMode('slide'); });
+        regionMarkers.push(marker); latlngs.push([p.lat, p.lng]);
       });
-
-      if (latlngs.length >= 2) {
-        regionPolyline = L.polyline(latlngs, { color: '#f59e0b', weight: 2.5, dashArray: '6, 8', opacity: 0.75 }).addTo(regionMap);
-      }
-      if (latlngs.length >= 1) {
-        regionMap.fitBounds(L.latLngBounds(latlngs).pad(0.2));
-      }
+      if (latlngs.length >= 2) regionPolyline = L.polyline(latlngs, { color: '#f59e0b', weight: 2.5, dashArray: '6, 8', opacity: 0.75 }).addTo(regionMap);
+      if (latlngs.length >= 1) regionMap.fitBounds(L.latLngBounds(latlngs).pad(0.2));
     }
 
     function renderMembersBar() {
       const members = getMembersForTrip(currentTripId);
-      const bar = document.getElementById('nbMembersBar');
-      bar.innerHTML =
+      document.getElementById('nbMembersBar').innerHTML =
         `<span class="text-[11px] text-slate-400 mr-1 cursor-pointer ${!filterOwnerId ? 'text-amber-400 font-bold' : ''}" onclick="setOwnerFilter(null)">全部</span>` +
-        members.map(m => `
-          <div onclick="setOwnerFilter('${m.user_id}')" class="cursor-pointer rounded-full p-0.5 ${filterOwnerId === m.user_id ? 'ring-2 ring-amber-400 scale-110' : 'opacity-90 hover:opacity-100'} transition">
-            ${renderMiniAvatar(m, 'w-6 h-6 sm:w-7 sm:h-7')}
-          </div>
-        `).join('');
+        members.map(m => `<div onclick="setOwnerFilter('${m.user_id}')" class="cursor-pointer rounded-full p-0.5 ${filterOwnerId === m.user_id ? 'ring-2 ring-amber-400 scale-110' : 'opacity-90 hover:opacity-100'} transition">${renderMiniAvatar(m, 'w-6 h-6 sm:w-7 sm:h-7')}</div>`).join('');
     }
-
-    function setOwnerFilter(uid) {
-      filterOwnerId = uid;
-      renderMembersBar();
-      renderNotebookPage();
-    }
+    function setOwnerFilter(uid) { filterOwnerId = uid; renderMembersBar(); renderNotebookPage(); }
 
     function renderNotebookPage(randomize = false) {
+      const trip = DB.trips.find(t => t.trip_id === currentTripId);
+      updateTripOwnerButtons(trip);
       const canEdit = hasEditPermission(currentTripId);
       document.getElementById('btnUploadMedia').classList.toggle('hidden', !canEdit);
       document.getElementById('btnAddPage').classList.toggle('hidden', !canEdit);
       document.getElementById('btnEditPage').classList.toggle('hidden', !canEdit);
-      document.getElementById('btnJoinTrip').classList.remove('hidden');
-      document.getElementById('btnJoinTripMap').classList.remove('hidden');
 
       if (!currentPages.length) {
         document.getElementById('nbCounter').textContent = '0 / 0';
@@ -1003,33 +857,20 @@
 
       let items = DB.media.filter(m => String(m.page_id) === String(page.page_id));
       if (filterOwnerId) items = items.filter(m => m.owner_id === filterOwnerId);
-
-      const trip = DB.trips.find(t => t.trip_id === currentTripId);
       const isTripOwner = currentUser && trip && String(trip.owner_id) === String(currentUser.user_id);
 
-      const stage = document.getElementById('polaroidStage');
-      stage.innerHTML = items.map((m, i) => {
+      document.getElementById('polaroidStage').innerHTML = items.map((m, i) => {
         const owner = DB.users.find(u => u.user_id === m.owner_id) || { frame_style: 'white', name: m.owner_id };
         const frameClass = `frame-${String(owner.frame_style || 'white').toLowerCase()}`;
         const canDeleteMedia = currentUser && (currentUser.is_admin || isTripOwner || currentUser.user_id === m.owner_id);
         const slot = POLAROID_SLOTS[i % POLAROID_SLOTS.length];
-        const shiftX = i >= 10 ? ((i % 3) * 3 - 3) : 0;
-        const shiftY = i >= 10 ? ((i % 2) * 4 - 2) : 0;
         const rot = randomize ? Math.floor(Math.random() * 22 - 11) : slot.rot + (i >= 10 ? (i % 2 === 0 ? 4 : -4) : 0);
-        const left = randomize ? `${Math.floor(Math.random() * 72 + 2)}%` : `calc(${slot.left} + ${shiftX}%)`;
-        const top = randomize ? `${Math.floor(Math.random() * 58 + 8)}%` : `calc(${slot.top} + ${shiftY}%)`;
-        const safeZ = Math.min(35, slot.z + i);
-
+        const left = randomize ? `${Math.floor(Math.random() * 72 + 2)}%` : `calc(${slot.left} + ${i >= 10 ? ((i % 3) * 3 - 3) : 0}%)`;
+        const top = randomize ? `${Math.floor(Math.random() * 58 + 8)}%` : `calc(${slot.top} + ${i >= 10 ? ((i % 2) * 4 - 2) : 0}%)`;
         return `
-          <div class="polaroid-card ${frameClass}" onclick="openLightbox('${m.src}','${m.type}','${String(owner.frame_style || 'white').toLowerCase()}')"
-               style="left:${left}; top:${top}; transform:rotate(${rot}deg); z-index:${safeZ};">
-            ${canDeleteMedia
-              ? `<button onclick="event.stopPropagation(); deleteMediaItem('${m.media_id}')" title="刪除此照片/影片"
-                   class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg flex items-center justify-center z-40">×</button>`
-              : ''}
-            ${m.type === 'video'
-              ? `<iframe src="${m.src}" allow="autoplay"></iframe>`
-              : `<img src="${m.src}" alt="${m.caption || ''}" loading="lazy" />`}
+          <div class="polaroid-card ${frameClass}" onclick="openLightbox('${m.src}','${m.type}','${String(owner.frame_style || 'white').toLowerCase()}')" style="left:${left}; top:${top}; transform:rotate(${rot}deg); z-index:${Math.min(35, slot.z + i)};">
+            ${canDeleteMedia ? `<button onclick="event.stopPropagation(); deleteMediaItem('${m.media_id}')" title="刪除此照片/影片" class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg flex items-center justify-center z-40">×</button>` : ''}
+            ${m.type === 'video' ? `<iframe src="${m.src}" allow="autoplay"></iframe>` : `<img src="${m.src}" alt="${m.caption || ''}" loading="lazy" />`}
             <div class="polaroid-caption">${m.type === 'video' ? '🎬 ' : ''}${m.caption || ''} · ${owner.name}</div>
           </div>`;
       }).join('');
@@ -1055,11 +896,8 @@
     }
 
     function logout() {
-      currentUser = null;
-      localStorage.removeItem('travel_globe_user');
-      updateAuthUI();
-      closeModal('profileModal');
-      if (currentTripId) renderNotebookPage();
+      currentUser = null; localStorage.removeItem('travel_globe_user');
+      updateAuthUI(); closeModal('profileModal'); boot();
       alert('已登出！');
     }
 
@@ -1069,12 +907,61 @@
       const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'login', code }) });
       const json = await res.json();
       if (json.status === 'success') {
-        currentUser = json.user;
-        localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
-        updateAuthUI();
-        closeModal('loginModal');
-        if (currentTripId) renderNotebookPage();
+        currentUser = json.user; localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
+        updateAuthUI(); closeModal('loginModal'); await boot();
       } else alert(json.message || '登入失敗');
+    }
+
+    // 創立者切換主題狀態（關閉／重新開啟）
+    async function toggleCurrentTripStatus() {
+      if (!currentUser || !currentTripId) return;
+      const trip = DB.trips.find(t => t.trip_id === currentTripId);
+      const isClosed = trip && String(trip.status || 'active').toLowerCase() === 'closed';
+      if (!confirm(isClosed ? '確定要「重新開啟」這個旅行主題嗎？' : '確定要「關閉」這個旅行主題嗎？（關閉後一般訪客將看不到此主題）')) return;
+
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'toggleTripStatus', trip_id: currentTripId, user_id: currentUser.user_id })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        alert(json.newStatus === 'closed' ? '🔒 已關閉此主題！' : '🔓 已重新開啟此主題！');
+        await boot();
+        openTripNotebook(currentTripId);
+      } else alert(json.message || '操作失敗');
+    }
+
+    // 打包帶走（先直接試著呼叫後端；若回傳 need_code 則彈出驗證碼輸入框）
+    async function triggerExportTrip(manualCode = '') {
+      if (!currentTripId) return;
+      if (!currentUser) return alert('請先登入帳號（或付費會員帳號）後再使用打包帶走功能！');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'exportTripPackage', trip_id: currentTripId, user_id: currentUser.user_id, export_code: manualCode })
+        });
+        const json = await res.json();
+        if (json.status === 'need_code') {
+          document.getElementById('exportModalHint').textContent = json.message;
+          document.getElementById('exportCodeInput').value = '';
+          openModal('exportModal');
+          return;
+        }
+        if (json.status === 'success') {
+          const blob = new Blob([json.htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = json.fileName || 'travel_notebook.html';
+          document.body.appendChild(a); a.click(); a.remove();
+          URL.revokeObjectURL(url);
+          closeModal('exportModal');
+        } else alert(json.message || '打包失敗');
+      } catch (err) { alert('連線錯誤：' + err.message); }
+    }
+    async function confirmExportTrip() {
+      const code = document.getElementById('exportCodeInput').value.trim();
+      if (!code) return alert('請輸入驗證碼');
+      await triggerExportTrip(code);
     }
 
     function openJoinTripModal() {
@@ -1082,12 +969,8 @@
       document.getElementById('joinTripHint').textContent = currentUser
         ? `輸入「${trip?.trip_name || currentTripId}」的共同授權碼，填寫新協作者資訊即可開通（不會影響您目前的登入身分「${currentUser.name}」）。`
         : `輸入「${trip?.trip_name || currentTripId}」創建者提供的專屬授權碼，加入後即可一起上傳照片與編輯內容。`;
-      document.getElementById('joinUserId').value = '';
-      document.getElementById('joinUserName').value = '';
-      document.getElementById('joinInviteCode').value = '';
-      selectJoinFrame('cream');
-      selectJoinAccessory('none');
-      openModal('joinTripModal');
+      document.getElementById('joinUserId').value = ''; document.getElementById('joinUserName').value = ''; document.getElementById('joinInviteCode').value = '';
+      selectJoinFrame('cream'); selectJoinAccessory('none'); openModal('joinTripModal');
     }
 
     async function submitJoinTrip() {
@@ -1095,184 +978,145 @@
       const invite_code = document.getElementById('joinInviteCode').value.trim();
       const user_id = document.getElementById('joinUserId').value.trim();
       const name = document.getElementById('joinUserName').value.trim();
-      if (!invite_code || !user_id || !name) {
-        return alert('請填寫主題授權碼、個人代號與顯示暱稱');
-      }
+      if (!invite_code || !user_id || !name) return alert('請填寫主題授權碼、個人代號與顯示暱稱');
       btn.textContent = '驗證中...';
       try {
         const fileInput = document.getElementById('joinAvatarInput');
         let avatarBase64 = null, avatarMime = null, avatarName = null;
         if (fileInput.files[0]) {
-          const file = fileInput.files[0];
-          avatarBase64 = await fileToBase64(file);
-          avatarMime = file.type;
-          avatarName = file.name;
+          const file = fileInput.files[0]; avatarBase64 = await fileToBase64(file); avatarMime = file.type; avatarName = file.name;
         }
         const res = await fetch(GAS_URL, {
           method: 'POST',
-          body: JSON.stringify({
-            action: 'joinTripByCode',
-            trip_id: currentTripId,
-            invite_code,
-            user_id,
-            name,
-            frame_style: selectedJoinFrame,
-            accessory: selectedJoinAccessory,
-            avatarBase64, avatarMime, avatarName
-          })
+          body: JSON.stringify({ action: 'joinTripByCode', trip_id: currentTripId, invite_code, user_id, name, frame_style: selectedJoinFrame, accessory: selectedJoinAccessory, avatarBase64, avatarMime, avatarName })
         });
         const json = await res.json();
         if (json.status === 'success') {
           const isAddingForFriend = !!currentUser && String(currentUser.user_id) !== String(json.user.user_id);
           if (!isAddingForFriend) {
-            currentUser = json.user;
-            localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
-            updateAuthUI();
+            currentUser = json.user; localStorage.setItem('travel_globe_user', JSON.stringify(currentUser)); updateAuthUI();
           }
           closeModal('joinTripModal');
-          alert(isAddingForFriend
-            ? `✅ 已成功幫「${json.user.name}」開通本主題協作權限！\n（您目前的登入身分仍維持為「${currentUser.name}」）`
-            : `✅ 歡迎「${json.user.name}」加入協作！現在您可以上傳照片與編輯了。`
-          );
+          alert(isAddingForFriend ? `✅ 已成功幫「${json.user.name}」開通權限！` : `✅ 歡迎「${json.user.name}」加入協作！`);
           await boot();
-        } else {
-          alert(json.message || '加入失敗');
-        }
-      } catch (err) {
-        alert('連線錯誤：' + err.message);
-      } finally {
-        btn.textContent = '驗證授權碼並加入';
-      }
+        } else alert(json.message || '加入失敗');
+      } catch (err) { alert('連線錯誤：' + err.message); }
+      finally { btn.textContent = '驗證授權碼並加入'; }
     }
 
-    function initFramePicker(containerId, prefix, onPick) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      box.innerHTML = FRAME_STYLES.map(f => `
-        <button type="button" onclick="window._pick_${prefix}('${f.id}')" id="${prefix}_${f.id}"
-          class="frame-${f.id} p-2 rounded-lg text-[11px] font-bold border-2 border-transparent shadow hover:scale-105 transition">
-          ${f.label}
-        </button>`).join('');
+    function initFramePicker(id, prefix, onPick) {
+      const box = document.getElementById(id); if (!box) return;
+      box.innerHTML = FRAME_STYLES.map(f => `<button type="button" onclick="window._pick_${prefix}('${f.id}')" id="${prefix}_${f.id}" class="frame-${f.id} p-2 rounded-lg text-[11px] font-bold border-2 border-transparent shadow hover:scale-105 transition">${f.label}</button>`).join('');
       window[`_pick_${prefix}`] = onPick;
     }
-    function selectFrame(id) {
-      selectedFrameStyle = String(id).toLowerCase();
-      FRAME_STYLES.forEach(f => {
-        const el = document.getElementById(`fp_${f.id}`);
-        if (el) el.classList.toggle('border-amber-400', f.id === selectedFrameStyle);
-      });
-    }
-    function selectJoinFrame(id) {
-      selectedJoinFrame = String(id).toLowerCase();
-      FRAME_STYLES.forEach(f => {
-        const el = document.getElementById(`jfp_${f.id}`);
-        if (el) el.classList.toggle('border-amber-400', f.id === selectedJoinFrame);
-      });
-    }
-
-    function initAccPicker(containerId, prefix, onPick) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      box.innerHTML = ACCESSORIES.map(a => `
-        <button type="button" onclick="window._pick_${prefix}('${a.id}')" id="${prefix}_${a.id}"
-          class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border-2 border-transparent text-slate-200 hover:bg-slate-700 transition">
-          ${a.icon} ${a.label}
-        </button>`).join('');
+    function selectFrame(id) { selectedFrameStyle = String(id).toLowerCase(); FRAME_STYLES.forEach(f => { const el = document.getElementById(`fp_${f.id}`); if (el) el.classList.toggle('border-amber-400', f.id === selectedFrameStyle); }); }
+    function selectJoinFrame(id) { selectedJoinFrame = String(id).toLowerCase(); FRAME_STYLES.forEach(f => { const el = document.getElementById(`jfp_${f.id}`); if (el) el.classList.toggle('border-amber-400', f.id === selectedJoinFrame); }); }
+    function initAccPicker(id, prefix, onPick) {
+      const box = document.getElementById(id); if (!box) return;
+      box.innerHTML = ACCESSORIES.map(a => `<button type="button" onclick="window._pick_${prefix}('${a.id}')" id="${prefix}_${a.id}" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border-2 border-transparent text-slate-200 hover:bg-slate-700 transition">${a.icon} ${a.label}</button>`).join('');
       window[`_pick_${prefix}`] = onPick;
     }
-    function selectAccessory(id) {
-      selectedAccessory = id || 'none';
-      ACCESSORIES.forEach(a => {
-        const el = document.getElementById(`acc_${a.id}`);
-        if (el) el.classList.toggle('border-amber-400', a.id === selectedAccessory);
-      });
-    }
-    function selectJoinAccessory(id) {
-      selectedJoinAccessory = id || 'none';
-      ACCESSORIES.forEach(a => {
-        const el = document.getElementById(`jacc_${a.id}`);
-        if (el) el.classList.toggle('border-amber-400', a.id === selectedJoinAccessory);
-      });
-    }
+    function selectAccessory(id) { selectedAccessory = id || 'none'; ACCESSORIES.forEach(a => { const el = document.getElementById(`acc_${a.id}`); if (el) el.classList.toggle('border-amber-400', a.id === selectedAccessory); }); }
+    function selectJoinAccessory(id) { selectedJoinAccessory = id || 'none'; ACCESSORIES.forEach(a => { const el = document.getElementById(`jacc_${a.id}`); if (el) el.classList.toggle('border-amber-400', a.id === selectedJoinAccessory); }); }
 
     async function submitProfile() {
-      const btn = document.getElementById('btnSaveProfile');
-      btn.textContent = '儲存中...';
+      const btn = document.getElementById('btnSaveProfile'); btn.textContent = '儲存中...';
       const fileInput = document.getElementById('profAvatarInput');
       let avatarBase64 = null, avatarMime = null, avatarName = null;
-      if (fileInput.files[0]) {
-        const file = fileInput.files[0];
-        avatarBase64 = await fileToBase64(file);
-        avatarMime = file.type;
-        avatarName = file.name;
-      }
+      if (fileInput.files[0]) { const f = fileInput.files[0]; avatarBase64 = await fileToBase64(f); avatarMime = f.type; avatarName = f.name; }
       const res = await fetch(GAS_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'updateUserProfile',
-          user_id: currentUser.user_id,
-          name: document.getElementById('profNameInput').value.trim() || currentUser.name,
-          frame_style: selectedFrameStyle,
-          accessory: selectedAccessory,
-          avatarBase64, avatarMime, avatarName
-        })
+        body: JSON.stringify({ action: 'updateUserProfile', user_id: currentUser.user_id, name: document.getElementById('profNameInput').value.trim() || currentUser.name, frame_style: selectedFrameStyle, accessory: selectedAccessory, avatarBase64, avatarMime, avatarName })
       });
-      const json = await res.json();
-      btn.textContent = '儲存設定';
+      const json = await res.json(); btn.textContent = '儲存設定';
       if (json.status === 'success') {
-        currentUser = { ...currentUser, ...json.user };
-        localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
-        updateAuthUI();
-        closeModal('profileModal');
-        await boot();
+        currentUser = { ...currentUser, ...json.user }; localStorage.setItem('travel_globe_user', JSON.stringify(currentUser));
+        updateAuthUI(); closeModal('profileModal'); await boot();
       } else alert(json.message);
     }
 
-    async function submitNewTrip() {
+    // AI 新增主題雙步驟：預覽微調 -> 確認寫入
+    function switchTripModalStep(step) {
+      const box = document.getElementById('addTripModalBox');
+      document.getElementById('tripStep1').classList.toggle('hidden', step !== 1);
+      document.getElementById('tripStep2').classList.toggle('hidden', step !== 2);
+      box.classList.toggle('max-w-md', step === 1);
+      box.classList.toggle('max-w-6xl', step === 2);
+      document.getElementById('addTripModalTitle').textContent = step === 1 ? '➕ 新增旅行主題（自動建雲端資料夾）' : '👀 AI 解析結果預覽與微調';
+    }
+
+    async function handleTripStep1Next() {
+      const trip_id = document.getElementById('newTripId').value.trim();
+      const trip_name = document.getElementById('newTripName').value.trim();
+      const invite_code = document.getElementById('newTripInviteCode').value.trim();
+      const rawText = document.getElementById('newTripRawText').value.trim();
+      if (!trip_id || !trip_name || !invite_code) return alert('請填寫主題代號、主題名稱與共同授權碼');
+
+      if (!rawText) { aiPreviewPages = []; return await confirmSaveTripWithPages(); }
+
+      const btn = document.getElementById('btnCreateTrip'); btn.textContent = '✨ AI 解析行程中...'; btn.disabled = true;
+      try {
+        const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'previewItineraryAI', rawText }) });
+        const json = await res.json();
+        if (json.status === 'success') { aiPreviewPages = json.pages || []; renderAiPreviewTable(); switchTripModalStep(2); }
+        else alert(json.message || 'AI 解析失敗');
+      } catch (err) { alert('連線錯誤：' + err.message); }
+      finally { btn.textContent = '下一步 / 建立主題'; btn.disabled = false; }
+    }
+
+    function renderAiPreviewTable() {
+      document.getElementById('previewCount').textContent = aiPreviewPages.length;
+      document.getElementById('aiPreviewTableBody').innerHTML = aiPreviewPages.map((p, i) => `
+        <tr class="hover:bg-white/5 align-top">
+          <td class="p-1.5"><input type="number" step="0.5" value="${p.order ?? (i + 1)}" onchange="aiPreviewPages[${i}].order=this.value" class="w-12 px-1 py-1 rounded bg-slate-950 border border-slate-700 text-white text-center" /></td>
+          <td class="p-1.5"><select onchange="aiPreviewPages[${i}].type=this.value" class="w-full px-1 py-1 rounded bg-slate-950 border border-slate-700 text-white"><option value="station" ${p.type !== 'slide' ? 'selected' : ''}>站點(地圖)</option><option value="slide" ${p.type === 'slide' ? 'selected' : ''}>純簡介頁</option></select></td>
+          <td class="p-1.5"><select onchange="aiPreviewPages[${i}].cat=this.value" class="w-full px-1 py-1 rounded bg-slate-950 border border-slate-700 text-white"><option value="master" ${p.cat === 'master' ? 'selected' : ''}>大師/其他</option><option value="gaudi" ${p.cat === 'gaudi' ? 'selected' : ''}>高第建築</option><option value="dali" ${p.cat === 'dali' ? 'selected' : ''}>達利超現實</option><option value="music" ${p.cat === 'music' ? 'selected' : ''}>音樂/表藝</option></select></td>
+          <td class="p-1.5"><input type="text" value="${(p.title || '').replace(/"/g, '&quot;')}" onchange="aiPreviewPages[${i}].title=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-white font-semibold" /></td>
+          <td class="p-1.5"><input type="text" value="${(p.sub || '').replace(/"/g, '&quot;')}" onchange="aiPreviewPages[${i}].sub=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-200" /></td>
+          <td class="p-1.5 space-y-1"><textarea rows="2" onchange="aiPreviewPages[${i}].desc=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-200 text-[11px]">${p.desc || ''}</textarea><textarea rows="2" onchange="aiPreviewPages[${i}].focus=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-amber-500/30 text-amber-200 text-[11px]">${p.focus || ''}</textarea></td>
+          <td class="p-1.5 space-y-1"><input type="text" value="${p.lat ?? ''}" onchange="aiPreviewPages[${i}].lat=this.value" placeholder="lat" class="w-full px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200 text-[11px]" /><input type="text" value="${p.lng ?? ''}" onchange="aiPreviewPages[${i}].lng=this.value" placeholder="lng" class="w-full px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200 text-[11px]" /></td>
+          <td class="p-1.5 text-center"><button onclick="removePreviewRow(${i})" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white font-bold">×</button></td>
+        </tr>`).join('');
+    }
+    function removePreviewRow(idx) { aiPreviewPages.splice(idx, 1); renderAiPreviewTable(); }
+    function addBlankPreviewRow() { aiPreviewPages.push({ order: aiPreviewPages.length + 1, type: 'station', cat: 'master', title: '新站點', sub: '', desc: '', focus: '', lat: '', lng: '' }); renderAiPreviewTable(); }
+
+    async function confirmSaveTripWithPages() {
+      const btn = document.getElementById('btnConfirmSaveTrip');
       const trip = {
         trip_id: document.getElementById('newTripId').value.trim(),
         trip_name: document.getElementById('newTripName').value.trim(),
         invite_code: document.getElementById('newTripInviteCode').value.trim(),
+        export_code: document.getElementById('newTripExportCode').value.trim(),
         country_code: document.getElementById('newTripCountry').value.trim().toUpperCase(),
         color: document.getElementById('newTripColor').value
       };
-      if (!trip.trip_id || !trip.trip_name || !trip.invite_code) {
-        return alert('請填寫主題代號、主題名稱與共同授權碼');
-      }
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'addTrip', owner_id: currentUser.user_id, data: trip })
-      });
-      const json = await res.json();
-      if (json.status === 'success') {
-        alert(`✅ 已建立「${trip.trip_name}」！\n專屬共同授權碼：${trip.invite_code}\n（可傳給協作者點選「🤝 加入協作」）`);
-        closeModal('addTripModal');
-        await boot();
-      } else alert(json.message);
+      if (btn) { btn.textContent = '寫入中...'; btn.disabled = true; }
+      try {
+        const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'saveTripWithPages', owner_id: currentUser.user_id, trip, pages: aiPreviewPages }) });
+        const json = await res.json();
+        if (json.status === 'success') {
+          alert(`✅ 已建立「${trip.trip_name}」！共寫入 ${json.addedCount || 0} 個站點。\n共同授權碼：${trip.invite_code}`);
+          document.getElementById('newTripRawText').value = ''; aiPreviewPages = [];
+          switchTripModalStep(1); closeModal('addTripModal'); await boot();
+        } else alert(json.message || '寫入失敗');
+      } catch (err) { alert('連線錯誤：' + err.message); }
+      finally { if (btn) { btn.textContent = '✅ 確認寫入資料庫'; btn.disabled = false; } }
     }
 
     async function submitNewPage() {
       const page = {
-        page_id: `${currentTripId}_${Date.now()}`,
-        trip_id: currentTripId,
-        order: currentPages.length + 1,
-        type: document.getElementById('newPageType').value,
-        cat: document.getElementById('newPageCat').value,
-        title: document.getElementById('newPageTitle').value.trim(),
-        sub: document.getElementById('newPageSub').value.trim(),
-        desc: document.getElementById('newPageDesc').value.trim(),
-        focus: document.getElementById('newPageFocus').value.trim()
+        page_id: `${currentTripId}_${Date.now()}`, trip_id: currentTripId, order: currentPages.length + 1,
+        type: document.getElementById('newPageType').value, cat: document.getElementById('newPageCat').value,
+        title: document.getElementById('newPageTitle').value.trim(), sub: document.getElementById('newPageSub').value.trim(),
+        desc: document.getElementById('newPageDesc').value.trim(), focus: document.getElementById('newPageFocus').value.trim()
       };
       if (!page.title) return alert('請輸入頁面標題');
       const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'addPage', data: page }) });
       const json = await res.json();
       if (json.status === 'success') {
-        page.folder_id = json.folder_id;
-        DB.pages.push(page);
-        currentPages.push(page);
-        currentPageIdx = currentPages.length - 1;
-        closeModal('addPageModal');
-        renderNotebookPage();
+        page.folder_id = json.folder_id; DB.pages.push(page); currentPages.push(page); currentPageIdx = currentPages.length - 1;
+        closeModal('addPageModal'); renderNotebookPage();
       } else alert(json.message);
     }
 
@@ -1281,132 +1125,68 @@
       document.getElementById('cardEditMode').classList.toggle('hidden', !editing);
       if (editing && currentPages[currentPageIdx]) {
         const p = currentPages[currentPageIdx];
-        document.getElementById('editTitle').value = p.title || '';
-        document.getElementById('editSub').value = p.sub || '';
-        document.getElementById('editDesc').value = p.desc || '';
-        document.getElementById('editFocus').value = p.focus || '';
+        document.getElementById('editTitle').value = p.title || ''; document.getElementById('editSub').value = p.sub || '';
+        document.getElementById('editDesc').value = p.desc || ''; document.getElementById('editFocus').value = p.focus || '';
       }
     }
-
     async function savePageEdit() {
       const p = currentPages[currentPageIdx];
-      p.title = document.getElementById('editTitle').value.trim() || p.title;
-      p.sub = document.getElementById('editSub').value.trim();
-      p.desc = document.getElementById('editDesc').value.trim();
-      p.focus = document.getElementById('editFocus').value.trim();
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'updatePage', user_id: currentUser.user_id, data: p })
-      });
+      p.title = document.getElementById('editTitle').value.trim() || p.title; p.sub = document.getElementById('editSub').value.trim();
+      p.desc = document.getElementById('editDesc').value.trim(); p.focus = document.getElementById('editFocus').value.trim();
+      const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'updatePage', user_id: currentUser.user_id, data: p }) });
       const json = await res.json();
-      if (json.status === 'success') {
-        toggleEditMode(false);
-        renderNotebookPage();
-      } else alert(json.message);
+      if (json.status === 'success') { toggleEditMode(false); renderNotebookPage(); } else alert(json.message);
     }
 
     async function handleCloudUpload(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length || !currentPages[currentPageIdx]) return;
-
       const label = document.getElementById('btnUploadMedia');
-      const originalText = '📸 上傳照片/影片';
       const pageId = currentPages[currentPageIdx].page_id;
-
       let successCount = 0;
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        label.childNodes[0].textContent = `⏳ 上傳中 (${i + 1}/${files.length})... `;
+        const file = files[i]; label.childNodes[0].textContent = `⏳ 上傳中 (${i + 1}/${files.length})... `;
         try {
           const base64 = await fileToBase64(file);
-          const res = await fetch(GAS_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'uploadMedia',
-              trip_id: currentTripId,
-              page_id: pageId,
-              owner_id: currentUser.user_id,
-              fileBase64: base64,
-              mimeType: file.type,
-              fileName: file.name
-            })
-          });
+          const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'uploadMedia', trip_id: currentTripId, page_id: pageId, owner_id: currentUser.user_id, fileBase64: base64, mimeType: file.type, fileName: file.name }) });
           const json = await res.json();
-          if (json.status === 'success') {
-            DB.media.push(json.media);
-            successCount++;
-            renderNotebookPage();
-          } else {
-            console.error(`上傳失敗 (${file.name}):`, json.message);
-          }
-        } catch (err) {
-          console.error(`上傳發生錯誤 (${file.name}):`, err);
-        }
+          if (json.status === 'success') { DB.media.push(json.media); successCount++; renderNotebookPage(); }
+        } catch (err) { console.error(err); }
       }
-
-      label.childNodes[0].textContent = originalText + ' ';
-      event.target.value = '';
+      label.childNodes[0].textContent = '📸 上傳照片/影片 '; event.target.value = '';
       if (successCount > 0) alert(`✅ 已成功上傳 ${successCount} / ${files.length} 個檔案！`);
     }
 
     async function deleteMediaItem(mediaId) {
-      if (!confirm('確定要刪除這張照片／影片嗎？（會同步移至 Google Drive 垃圾桶）')) return;
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'deleteMedia', media_id: mediaId, user_id: currentUser.user_id })
-      });
+      if (!confirm('確定要刪除這張照片／影片嗎？')) return;
+      const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteMedia', media_id: mediaId, user_id: currentUser.user_id }) });
       const json = await res.json();
-      if (json.status === 'success') {
-        DB.media = DB.media.filter(m => String(m.media_id) !== String(mediaId));
-        renderNotebookPage();
-      } else alert(json.message || '刪除失敗');
+      if (json.status === 'success') { DB.media = DB.media.filter(m => String(m.media_id) !== String(mediaId)); renderNotebookPage(); }
+      else alert(json.message || '刪除失敗');
     }
 
     async function deleteCurrentPage() {
-      const page = currentPages[currentPageIdx];
-      if (!page) return;
+      const page = currentPages[currentPageIdx]; if (!page) return;
       if (!confirm(`確定要刪除「${page.title}」這一頁嗎？`)) return;
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'deletePage',
-          page_id: page.page_id,
-          trip_id: currentTripId,
-          user_id: currentUser.user_id
-        })
-      });
+      const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'deletePage', page_id: page.page_id, trip_id: currentTripId, user_id: currentUser.user_id }) });
       const json = await res.json();
       if (json.status === 'success') {
         DB.pages = DB.pages.filter(p => String(p.page_id) !== String(page.page_id));
         DB.media = DB.media.filter(m => String(m.page_id) !== String(page.page_id));
         currentPages = currentPages.filter(p => String(p.page_id) !== String(page.page_id));
-        currentPageIdx = Math.max(0, currentPageIdx - 1);
-        toggleEditMode(false);
-        renderNotebookPage();
+        currentPageIdx = Math.max(0, currentPageIdx - 1); toggleEditMode(false); renderNotebookPage();
       } else alert(json.message || '刪除失敗');
     }
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    function fileToBase64(file) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result.split(',')[1]); r.onerror = reject; r.readAsDataURL(file); }); }
     function openModal(id) {
       if (id === 'profileModal' && currentUser) {
         document.getElementById('profNameInput').value = currentUser.name || '';
-        selectFrame(currentUser.frame_style || 'white');
-        selectAccessory(currentUser.accessory || 'none');
+        selectFrame(currentUser.frame_style || 'white'); selectAccessory(currentUser.accessory || 'none');
       }
-      document.getElementById(id).classList.remove('hidden');
-      document.getElementById(id).classList.add('flex');
+      document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex');
     }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      document.getElementById(id).classList.remove('flex');
-    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
     function shufflePolaroids() { renderNotebookPage(true); }
     function toggleInfoCard() {
       cardVisible = !cardVisible;
@@ -1418,25 +1198,15 @@
     function nextPage() { if (currentPages.length) { currentPageIdx = (currentPageIdx + 1) % currentPages.length; toggleEditMode(false); renderNotebookPage(); } }
     function openLightbox(src, type, style) {
       const box = document.getElementById('lightboxContent');
-      box.innerHTML = type === 'video'
-        ? `<iframe src="${src}" class="w-[80vw] h-[75vh] rounded-xl border-4 border-white/20" allow="autoplay"></iframe>`
-        : `<div class="frame-${style} p-3 rounded-lg shadow-2xl"><img src="${src}" class="max-h-[78vh] max-w-[85vw] object-contain" /></div>`;
-      document.getElementById('lightbox').classList.remove('hidden');
-      document.getElementById('lightbox').classList.add('flex');
+      box.innerHTML = type === 'video' ? `<iframe src="${src}" class="w-[80vw] h-[75vh] rounded-xl border-4 border-white/20" allow="autoplay"></iframe>` : `<div class="frame-${style} p-3 rounded-lg shadow-2xl"><img src="${src}" class="max-h-[78vh] max-w-[85vw] object-contain" /></div>`;
+      document.getElementById('lightbox').classList.remove('hidden'); document.getElementById('lightbox').classList.add('flex');
     }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.add('hidden');
-      document.getElementById('lightbox').classList.remove('flex');
-      document.getElementById('lightboxContent').innerHTML = '';
-    }
+    function closeLightbox() { document.getElementById('lightbox').classList.add('hidden'); document.getElementById('lightbox').classList.remove('flex'); document.getElementById('lightboxContent').innerHTML = ''; }
 
     document.addEventListener('keydown', e => {
       const inNotebook = !document.getElementById('notebookView').classList.contains('hidden');
       const editing = !document.getElementById('cardEditMode').classList.contains('hidden');
-      if (inNotebook && !editing) {
-        if (e.key === 'ArrowRight') nextPage();
-        if (e.key === 'ArrowLeft') prevPage();
-      }
+      if (inNotebook && !editing) { if (e.key === 'ArrowRight') nextPage(); if (e.key === 'ArrowLeft') prevPage(); }
       if (e.key === 'Escape') closeLightbox();
     });
 
