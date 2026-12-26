@@ -238,6 +238,9 @@
           <button onclick="toggleCurrentTripStatus()" id="btnToggleTripStatusMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 hover:bg-rose-600 text-white transition">
             🔒 關閉主題
           </button>
+          <button onclick="deleteCurrentTrip()" id="btnDeleteTripMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-700/90 hover:bg-rose-600 text-white transition">
+            🗑️ 刪除主題
+          </button>
         </div>
         <div id="mapFilterBar" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -274,6 +277,9 @@
         </button>
         <button onclick="toggleCurrentTripStatus()" id="btnToggleTripStatus" class="hidden px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-700 hover:bg-rose-600 text-white shadow-lg transition">
           🔒 關閉主題
+        </button>
+        <button onclick="deleteCurrentTrip()" id="btnDeleteTrip" class="hidden px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-700/90 hover:bg-rose-600 text-white shadow-lg transition">
+          🗑️ 刪除主題
         </button>
       </div>
 
@@ -776,6 +782,7 @@
       renderMembersBar(); renderMapFilterBar(); showView('map'); renderRegionMap();
     }
 
+    // ★ 已修正：同步控制「關閉/開啟主題」與「刪除主題」按鈕（僅限創立者／管理員可見）
     function updateTripOwnerButtons(trip) {
       const canManage = currentUser && trip && (currentUser.is_admin || String(trip.owner_id) === String(currentUser.user_id));
       const isClosed = trip && String(trip.status || 'active').toLowerCase() === 'closed';
@@ -786,9 +793,54 @@
         el.classList.toggle('hidden', !canManage);
         el.textContent = label;
       });
+      ['btnDeleteTrip', 'btnDeleteTripMap'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !canManage);
+      });
     }
 
-    // ★ 已修正：動態讀取目前主題所有站點的 cat 欄位，自動生成篩選按鈕與對應配色
+    // ★ 新增：創立者／管理員一鍵永久刪除整個主題（雙重確認防誤刪）
+    async function deleteCurrentTrip() {
+      if (!currentUser || !currentTripId) return;
+      const trip = DB.trips.find(t => t.trip_id === currentTripId);
+      const tripName = trip ? trip.trip_name : currentTripId;
+
+      if (!confirm(`⚠️ 確定要「永久刪除」整個主題「${tripName}」嗎？\n\n此動作將同步刪除：\n• Google Drive 整個主題資料夾與照片\n• Trips、TripMembers、Pages、Media 四張分頁的所有相關資料`)) {
+        return;
+      }
+
+      const doubleCheck = prompt(`為了防止誤刪，請輸入主題名稱「${tripName}」以確認刪除：`);
+      if (doubleCheck === null) return;
+      if (doubleCheck.trim() !== tripName.trim()) {
+        return alert('輸入的名稱不相符，已取消刪除操作。');
+      }
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'deleteTrip',
+            trip_id: currentTripId,
+            user_id: currentUser.user_id
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          alert(`✅ 已成功刪除主題「${tripName}」與所有關聯資料！`);
+          currentTripId = null;
+          currentPages = [];
+          showView('globe');
+          await boot();
+        } else {
+          alert(json.message || '刪除失敗');
+        }
+      } catch (err) {
+        alert('連線錯誤：' + err.message);
+      }
+    }
+
+    // 動態讀取目前主題所有站點的 cat 欄位，自動生成篩選按鈕與對應配色
     function renderMapFilterBar() {
       const usedCats = [...new Set(
         currentPages
@@ -1083,7 +1135,7 @@
       finally { btn.textContent = '下一步 / 建立主題'; btn.disabled = false; }
     }
 
-    // ★ 已修正：分類欄位改為可自由編輯的文字框，支援 AI 產生的中文分類標籤
+    // 分類欄位可自由編輯，支援 AI 產生的中文分類標籤
     function renderAiPreviewTable() {
       document.getElementById('previewCount').textContent = aiPreviewPages.length;
       document.getElementById('aiPreviewTableBody').innerHTML = aiPreviewPages.map((p, i) => `
