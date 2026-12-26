@@ -50,7 +50,7 @@
       color: #fde047;
     }
 
-    /* 拍立得全版散落牆（手機與電腦自動依比例縮放） */
+    /* 拍立得全版散落牆 */
     .polaroid-stage {
       position: relative; width: 100%; height: 100%;
       background: radial-gradient(circle at 35% 45%, #1e293b 0%, #090e1a 100%);
@@ -107,7 +107,7 @@
       transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 12px;
     }
 
-    /* ===== Q 版大頭人「起步走」動畫 ===== */
+    /* Q 版大頭人「起步走」動畫 */
     .chibi-walker {
       position: relative; width: 58px; height: 82px;
       display: flex; flex-direction: column; align-items: center;
@@ -501,12 +501,7 @@
           <option value="slide">純簡介簡報頁</option>
           <option value="station">地圖站點頁</option>
         </select>
-        <select id="newPageCat" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white">
-          <option value="master">藝術大師／其他</option>
-          <option value="gaudi">高第建築</option>
-          <option value="dali">達利超現實</option>
-          <option value="music">音樂與表藝</option>
-        </select>
+        <input id="newPageCat" placeholder="分類標籤（如：泉州古韻、高第建築）" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <input id="newPageTitle" placeholder="頁面標題" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <input id="newPageSub" placeholder="副標題" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white" />
         <textarea id="newPageDesc" rows="2" placeholder="旅遊故事／人物簡介" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white"></textarea>
@@ -525,13 +520,16 @@
     // =========================================================================
     const GAS_URL = 'https://script.google.com/macros/s/AKfycby1_DQ-_Nd7w15m93Put9O1c6GtFwjDEpOUJBjFhM9RARhlDpL3SmqqH4W3UKM6TC9y/exec';
 
+    // 保留舊主題的中文對照名稱，其他新主題會直接動態顯示 AI 產生的中文分類名稱
     const CATEGORIES = {
-      all:    { label: '全部主題', color: '#f59e0b' },
+      all:    { label: '全部站點', color: '#f59e0b' },
       gaudi:  { label: '高第建築', color: '#10b981' },
       dali:   { label: '達利超現實', color: '#ec4899' },
       music:  { label: '音樂與表藝', color: '#8b5cf6' },
       master: { label: '藝術大師／其他', color: '#0ea5e9' }
     };
+
+    const FILTER_PALETTE = ['#10b981', '#ec4899', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6'];
 
     const FRAME_STYLES = [
       { id: 'white',   label: '經典白' }, { id: 'cream',   label: '奶油黃' },
@@ -576,6 +574,7 @@
     let regionMarkers = [];
     let regionPolyline = null;
     let activeMapFilter = 'all';
+    let activeCatColorMap = {};
 
     async function boot() {
       initFramePicker('framePicker', 'fp', id => selectFrame(id));
@@ -586,7 +585,7 @@
 
       if (!GAS_URL || GAS_URL.includes('請貼上你的')) {
         document.getElementById('tripQuickList').innerHTML =
-          `<p class="text-rose-400">尚未填入 GAS_URL！請打開 index.html 在頂端貼上您的 /exec 網址。</p>`;
+          '<p class="text-rose-400">尚未填入 GAS_URL！請打開 index.html 在頂端貼上您的 /exec 網址。</p>';
         initGlobe([]);
         return;
       }
@@ -667,7 +666,7 @@
     function renderTripQuickList(trips) {
       const box = document.getElementById('tripQuickList');
       if (!trips.length) {
-        box.innerHTML = `<p class="text-slate-400">尚未建立任何主題，請先登入後點擊「➕ 主題」。</p>`;
+        box.innerHTML = '<p class="text-slate-400">尚未建立任何主題，請先登入後點擊「➕ 主題」。</p>';
         return;
       }
       box.innerHTML = trips.map(t => {
@@ -696,11 +695,11 @@
     }
 
     function getAccessorySvg(type) {
-      if (type === 'crown') return `<svg class="chibi-acc-top" viewBox="0 0 40 24"><path d="M5 20 L8 7 L15 14 L20 4 L25 14 L32 7 L35 20 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="20" cy="4" r="2" fill="#fef08a"/></svg>`;
-      if (type === 'bow') return `<svg class="chibi-acc-top" viewBox="0 0 40 24"><path d="M20 13 L8 6 C4 9 4 17 8 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><path d="M20 13 L32 6 C36 9 36 17 32 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><circle cx="20" cy="13" r="4" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/></svg>`;
-      if (type === 'hat') return `<svg class="chibi-acc-top" viewBox="0 0 44 22"><ellipse cx="22" cy="17" rx="20" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.5"/><path d="M12 16 C12 7 32 7 32 16" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/><path d="M13 13 Q22 15.5 31 13" stroke="#e11d48" stroke-width="2.5" fill="none"/></svg>`;
-      if (type === 'cat') return `<svg class="chibi-acc-top" viewBox="0 0 44 24"><path d="M8 20 L11 4 L19 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/><path d="M36 20 L33 4 L25 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/></svg>`;
-      if (type === 'backpack') return `<svg class="chibi-acc-back" viewBox="0 0 48 30"><rect x="6" y="4" width="36" height="24" rx="8" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/><rect x="13" y="13" width="22" height="10" rx="3" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5"/></svg>`;
+      if (type === 'crown') return '<svg class="chibi-acc-top" viewBox="0 0 40 24"><path d="M5 20 L8 7 L15 14 L20 4 L25 14 L32 7 L35 20 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="20" cy="4" r="2" fill="#fef08a"/></svg>';
+      if (type === 'bow') return '<svg class="chibi-acc-top" viewBox="0 0 40 24"><path d="M20 13 L8 6 C4 9 4 17 8 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><path d="M20 13 L32 6 C36 9 36 17 32 20 Z" fill="#fb7185" stroke="#881337" stroke-width="1.5"/><circle cx="20" cy="13" r="4" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/></svg>';
+      if (type === 'hat') return '<svg class="chibi-acc-top" viewBox="0 0 44 22"><ellipse cx="22" cy="17" rx="20" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.5"/><path d="M12 16 C12 7 32 7 32 16" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/><path d="M13 13 Q22 15.5 31 13" stroke="#e11d48" stroke-width="2.5" fill="none"/></svg>';
+      if (type === 'cat') return '<svg class="chibi-acc-top" viewBox="0 0 44 24"><path d="M8 20 L11 4 L19 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/><path d="M36 20 L33 4 L25 16 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/></svg>';
+      if (type === 'backpack') return '<svg class="chibi-acc-back" viewBox="0 0 48 30"><rect x="6" y="4" width="36" height="24" rx="8" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/><rect x="13" y="13" width="22" height="10" rx="3" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5"/></svg>';
       return '';
     }
 
@@ -789,17 +788,39 @@
       });
     }
 
+    // ★ 已修正：動態讀取目前主題所有站點的 cat 欄位，自動生成篩選按鈕與對應配色
     function renderMapFilterBar() {
-      document.getElementById('mapFilterBar').innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
-        const active = activeMapFilter === key;
-        return `<button onclick="setMapFilter('${key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 border border-white/15 hover:bg-slate-700'}" style="${active ? `background:${cfg.color}` : ''}">${cfg.label}</button>`;
+      const usedCats = [...new Set(
+        currentPages
+          .filter(p => p.type !== 'slide' && p.lat && p.lng)
+          .map(p => String(p.cat || '精選景點').trim())
+      )];
+
+      activeCatColorMap = {};
+      const buttons = [{ key: 'all', label: '全部站點', color: '#f59e0b' }];
+
+      usedCats.forEach((cat, idx) => {
+        const preset = CATEGORIES[cat];
+        const color = preset ? preset.color : FILTER_PALETTE[idx % FILTER_PALETTE.length];
+        activeCatColorMap[cat] = color;
+        buttons.push({
+          key: cat,
+          label: preset ? preset.label : cat,
+          color: color
+        });
+      });
+
+      document.getElementById('mapFilterBar').innerHTML = buttons.map(b => {
+        const active = activeMapFilter === b.key;
+        const safeKey = b.key.replace(/'/g, "\\'");
+        return `<button onclick="setMapFilter('${safeKey}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 border border-white/15 hover:bg-slate-700'}" style="${active ? `background:${b.color}` : ''}">${b.label}</button>`;
       }).join('');
     }
     function setMapFilter(cat) { activeMapFilter = cat; renderMapFilterBar(); renderRegionMap(); }
 
     function renderRegionMap() {
       if (!regionMap) {
-        regionMap = L.map('regionMap', { zoomControl: true }).setView([41.4, 2.17], 9);
+        regionMap = L.map('regionMap', { zoomControl: true }).setView([24.48, 118.08], 9);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(regionMap);
       }
       regionMarkers.forEach(m => regionMap.removeLayer(m)); regionMarkers = [];
@@ -808,9 +829,9 @@
       const latlngs = [];
       currentPages.forEach((p, idx) => {
         if (p.type === 'slide' || !p.lat || !p.lng) return;
-        const catKey = p.cat || 'master';
+        const catKey = String(p.cat || '精選景點').trim();
         if (activeMapFilter !== 'all' && catKey !== activeMapFilter) return;
-        const color = (CATEGORIES[catKey] || CATEGORIES.master).color;
+        const color = activeCatColorMap[catKey] || (CATEGORIES[catKey] ? CATEGORIES[catKey].color : '#0ea5e9');
         const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="background:${color}"><span>${p.order || idx + 1}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30] });
         const marker = L.marker([p.lat, p.lng], { icon }).addTo(regionMap);
         marker.bindTooltip(`<b>${p.order || idx + 1}. ${p.title}</b>`, { direction: 'top', offset: [0, -26] });
@@ -912,7 +933,6 @@
       } else alert(json.message || '登入失敗');
     }
 
-    // 創立者切換主題狀態（關閉／重新開啟）
     async function toggleCurrentTripStatus() {
       if (!currentUser || !currentTripId) return;
       const trip = DB.trips.find(t => t.trip_id === currentTripId);
@@ -931,7 +951,6 @@
       } else alert(json.message || '操作失敗');
     }
 
-    // 打包帶走（先直接試著呼叫後端；若回傳 need_code 則彈出驗證碼輸入框）
     async function triggerExportTrip(manualCode = '') {
       if (!currentTripId) return;
       if (!currentUser) return alert('請先登入帳號（或付費會員帳號）後再使用打包帶走功能！');
@@ -1064,13 +1083,14 @@
       finally { btn.textContent = '下一步 / 建立主題'; btn.disabled = false; }
     }
 
+    // ★ 已修正：分類欄位改為可自由編輯的文字框，支援 AI 產生的中文分類標籤
     function renderAiPreviewTable() {
       document.getElementById('previewCount').textContent = aiPreviewPages.length;
       document.getElementById('aiPreviewTableBody').innerHTML = aiPreviewPages.map((p, i) => `
         <tr class="hover:bg-white/5 align-top">
           <td class="p-1.5"><input type="number" step="0.5" value="${p.order ?? (i + 1)}" onchange="aiPreviewPages[${i}].order=this.value" class="w-12 px-1 py-1 rounded bg-slate-950 border border-slate-700 text-white text-center" /></td>
           <td class="p-1.5"><select onchange="aiPreviewPages[${i}].type=this.value" class="w-full px-1 py-1 rounded bg-slate-950 border border-slate-700 text-white"><option value="station" ${p.type !== 'slide' ? 'selected' : ''}>站點(地圖)</option><option value="slide" ${p.type === 'slide' ? 'selected' : ''}>純簡介頁</option></select></td>
-          <td class="p-1.5"><select onchange="aiPreviewPages[${i}].cat=this.value" class="w-full px-1 py-1 rounded bg-slate-950 border border-slate-700 text-white"><option value="master" ${p.cat === 'master' ? 'selected' : ''}>大師/其他</option><option value="gaudi" ${p.cat === 'gaudi' ? 'selected' : ''}>高第建築</option><option value="dali" ${p.cat === 'dali' ? 'selected' : ''}>達利超現實</option><option value="music" ${p.cat === 'music' ? 'selected' : ''}>音樂/表藝</option></select></td>
+          <td class="p-1.5"><input type="text" value="${(p.cat || '').replace(/"/g, '&quot;')}" onchange="aiPreviewPages[${i}].cat=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-amber-300 font-semibold" /></td>
           <td class="p-1.5"><input type="text" value="${(p.title || '').replace(/"/g, '&quot;')}" onchange="aiPreviewPages[${i}].title=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-white font-semibold" /></td>
           <td class="p-1.5"><input type="text" value="${(p.sub || '').replace(/"/g, '&quot;')}" onchange="aiPreviewPages[${i}].sub=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-200" /></td>
           <td class="p-1.5 space-y-1"><textarea rows="2" onchange="aiPreviewPages[${i}].desc=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-200 text-[11px]">${p.desc || ''}</textarea><textarea rows="2" onchange="aiPreviewPages[${i}].focus=this.value" class="w-full px-1.5 py-1 rounded bg-slate-950 border border-amber-500/30 text-amber-200 text-[11px]">${p.focus || ''}</textarea></td>
@@ -1079,7 +1099,7 @@
         </tr>`).join('');
     }
     function removePreviewRow(idx) { aiPreviewPages.splice(idx, 1); renderAiPreviewTable(); }
-    function addBlankPreviewRow() { aiPreviewPages.push({ order: aiPreviewPages.length + 1, type: 'station', cat: 'master', title: '新站點', sub: '', desc: '', focus: '', lat: '', lng: '' }); renderAiPreviewTable(); }
+    function addBlankPreviewRow() { aiPreviewPages.push({ order: aiPreviewPages.length + 1, type: 'station', cat: '精選景點', title: '新站點', sub: '', desc: '', focus: '', lat: '', lng: '' }); renderAiPreviewTable(); }
 
     async function confirmSaveTripWithPages() {
       const btn = document.getElementById('btnConfirmSaveTrip');
@@ -1107,7 +1127,7 @@
     async function submitNewPage() {
       const page = {
         page_id: `${currentTripId}_${Date.now()}`, trip_id: currentTripId, order: currentPages.length + 1,
-        type: document.getElementById('newPageType').value, cat: document.getElementById('newPageCat').value,
+        type: document.getElementById('newPageType').value, cat: document.getElementById('newPageCat').value.trim() || '精選景點',
         title: document.getElementById('newPageTitle').value.trim(), sub: document.getElementById('newPageSub').value.trim(),
         desc: document.getElementById('newPageDesc').value.trim(), focus: document.getElementById('newPageFocus').value.trim()
       };
