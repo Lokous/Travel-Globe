@@ -107,6 +107,10 @@
       transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 12px;
     }
 
+    /* 隱藏橫向捲動條但保留滑動功能（手機分類列用） */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     /* Q 版大頭人「起步走」動畫 */
     .chibi-walker {
       position: relative; width: 58px; height: 82px;
@@ -261,34 +265,47 @@
       </div>
     </div>
 
-    <!-- VIEW 2: 區域地圖模式 -->
+    <!-- VIEW 2: 區域地圖模式（已升級手機版極簡雙層條） -->
     <div id="mapView" class="hidden w-full h-full relative">
       <div id="regionMap" class="w-full h-full z-10"></div>
 
-      <div class="absolute top-4 left-4 z-30 glass-card rounded-2xl p-3 flex flex-col gap-2 max-w-[90vw]">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="mapTripBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950"></span>
-          <span class="text-xs text-slate-300">點擊圖釘進入協作簡報</span>
-          <button onclick="openJoinTripModal()" id="btnJoinTripMap" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">
-            🤝 加入協作
+      <div class="absolute top-2 left-2 right-2 md:top-4 md:left-4 md:right-auto z-30 glass-card rounded-2xl p-2.5 md:p-3 flex flex-col gap-2 md:max-w-[90vw]">
+        <div class="flex items-center justify-between md:justify-start gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="mapTripBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 truncate max-w-[65vw] md:max-w-none"></span>
+            <span class="hidden md:inline text-xs text-slate-300">點擊圖釘進入協作簡報</span>
+          </div>
+
+          <!-- 手機版：右上角精簡「⋯ 更多」按鈕 -->
+          <button onclick="toggleMobileMoreMenu()" class="flex md:hidden shrink-0 items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 border border-white/15 text-amber-400">
+            <span>⋯ 更多</span>
           </button>
-          <button onclick="triggerExportTrip()" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600/90 hover:bg-amber-500 text-white transition">
-            📦 打包帶走
-          </button>
-          <button onclick="toggleCurrentTripStatus()" id="btnToggleTripStatusMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 hover:bg-rose-600 text-white transition">
-            🔒 關閉主題
-          </button>
-          <button onclick="deleteCurrentTrip()" id="btnDeleteTripMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-700/90 hover:bg-rose-600 text-white transition">
-            🗑️ 刪除主題
-          </button>
+
+          <!-- 電腦版：完整管理按鈕列 -->
+          <div class="hidden md:flex flex-wrap items-center gap-2">
+            <button onclick="openJoinTripModal()" id="btnJoinTripMap" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">
+              🤝 加入協作
+            </button>
+            <button onclick="triggerExportTrip()" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600/90 hover:bg-amber-500 text-white transition">
+              📦 打包帶走
+            </button>
+            <button onclick="toggleCurrentTripStatus()" id="btnToggleTripStatusMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 hover:bg-rose-600 text-white transition">
+              🔒 關閉主題
+            </button>
+            <button onclick="deleteCurrentTrip()" id="btnDeleteTripMap" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-700/90 hover:bg-rose-600 text-white transition">
+              🗑️ 刪除主題
+            </button>
+          </div>
         </div>
-        <div id="mapFilterBar" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- 分類篩選列：手機版單排橫向滑動，電腦版自動換行 -->
+        <div id="mapFilterBar" class="flex flex-nowrap md:flex-wrap overflow-x-auto no-scrollbar gap-1.5 pb-0.5"></div>
       </div>
     </div>
 
     <!-- VIEW 3: 拍立得旅遊手帳＆多人協作簡報模式 -->
     <div id="notebookView" class="hidden w-full h-full relative">
-      <!-- ★ 手機版專屬精簡頂部列（僅手機顯示） -->
+      <!-- 手機版專屬精簡頂部列（僅手機顯示） -->
       <div id="mobileTopBar" class="flex md:hidden fixed top-14 left-0 right-0 h-11 px-3 bg-slate-900/90 backdrop-blur border-b border-white/10 items-center justify-between z-[55]">
         <span id="nbTripBadgeMobile" class="text-xs font-bold text-amber-400 truncate max-w-[65%]"></span>
         <span id="nbCounterMobile" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 border border-white/15">1 / 1</span>
@@ -383,7 +400,7 @@
         <button onclick="nextPage()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">下一頁 ▶</button>
       </div>
 
-      <!-- ★ 手機版專屬：底部大拇指導覽列（僅手機顯示） -->
+      <!-- 手機版專屬：底部大拇指導覽列（僅手機顯示） -->
       <div id="mobileBottomNav" class="flex md:hidden fixed bottom-0 left-0 right-0 h-14 bg-slate-950/95 backdrop-blur-md border-t border-white/15 px-3 items-center justify-between z-[65]">
         <button onclick="prevPage()" class="flex flex-col items-center justify-center px-3 py-1 text-slate-300 hover:text-white">
           <span class="text-base leading-none">◀</span>
@@ -405,27 +422,27 @@
           <span class="text-[10px] mt-1 font-semibold">下一頁</span>
         </button>
       </div>
-
-      <!-- ★ 手機版專屬：「更多」功能抽屜選單 -->
-      <div id="mobileMoreMenu" class="hidden md:hidden fixed inset-0 bg-black/60 z-[70] items-end" onclick="if(event.target.id==='mobileMoreMenu') toggleMobileMoreMenu()">
-        <div class="w-full bg-slate-900 border-t border-white/20 rounded-t-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between pb-2 border-b border-white/10">
-            <span class="text-sm font-bold text-amber-400">功能與管理選單</span>
-            <button onclick="toggleMobileMoreMenu()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-semibold">
-            <button onclick="toggleMobileMoreMenu(); openJoinTripModal();" class="p-2.5 rounded-xl bg-indigo-600/90 text-white">🤝 加入協作</button>
-            <button onclick="toggleMobileMoreMenu(); openModal('addPageModal');" id="btnMobileAddPage" class="hidden p-2.5 rounded-xl bg-sky-600/90 text-white">📄 新增頁面</button>
-            <button onclick="toggleMobileMoreMenu(); triggerExportTrip();" class="p-2.5 rounded-xl bg-amber-600/90 text-white">📦 打包帶走</button>
-            <button onclick="toggleMobileMoreMenu(); window.print();" class="p-2.5 rounded-xl bg-rose-600/90 text-white">📑 匯出 PDF</button>
-            <button onclick="toggleMobileMoreMenu(); toggleCurrentTripStatus();" id="btnMobileToggleStatus" class="hidden p-2.5 rounded-xl bg-slate-700 text-white">🔒 關閉主題</button>
-            <button onclick="toggleMobileMoreMenu(); deleteCurrentTrip();" id="btnMobileDeleteTrip" class="hidden p-2.5 rounded-xl bg-rose-700/90 text-white">🗑️ 刪除主題</button>
-          </div>
-        </div>
-      </div>
     </div>
 
   </main>
+
+  <!-- ★ 共用手機版「⋯ 更多」功能抽屜選單（地圖模式與簡報模式皆可呼叫） -->
+  <div id="mobileMoreMenu" class="hidden md:hidden fixed inset-0 bg-black/60 z-[75] items-end" onclick="if(event.target.id==='mobileMoreMenu') toggleMobileMoreMenu()">
+    <div class="w-full bg-slate-900 border-t border-white/20 rounded-t-2xl p-4 space-y-2">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <span class="text-sm font-bold text-amber-400">功能與管理選單</span>
+        <button onclick="toggleMobileMoreMenu()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-semibold">
+        <button onclick="toggleMobileMoreMenu(); openJoinTripModal();" class="p-2.5 rounded-xl bg-indigo-600/90 text-white">🤝 加入協作</button>
+        <button onclick="toggleMobileMoreMenu(); openModal('addPageModal');" id="btnMobileAddPage" class="hidden p-2.5 rounded-xl bg-sky-600/90 text-white">📄 新增頁面</button>
+        <button onclick="toggleMobileMoreMenu(); triggerExportTrip();" class="p-2.5 rounded-xl bg-amber-600/90 text-white">📦 打包帶走</button>
+        <button onclick="toggleMobileMoreMenu(); window.print();" class="p-2.5 rounded-xl bg-rose-600/90 text-white">📑 匯出 PDF</button>
+        <button onclick="toggleMobileMoreMenu(); toggleCurrentTripStatus();" id="btnMobileToggleStatus" class="hidden p-2.5 rounded-xl bg-slate-700 text-white">🔒 關閉主題</button>
+        <button onclick="toggleMobileMoreMenu(); deleteCurrentTrip();" id="btnMobileDeleteTrip" class="hidden p-2.5 rounded-xl bg-rose-700/90 text-white">🗑️ 刪除主題</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 全螢幕燈箱 -->
   <div id="lightbox" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-4" onclick="if(event.target.id==='lightbox') closeLightbox()">
@@ -953,14 +970,16 @@
       document.getElementById('mapFilterBar').innerHTML = buttons.map(b => {
         const active = activeMapFilter === b.key;
         const safeKey = b.key.replace(/'/g, "\\'");
-        return `<button onclick="setMapFilter('${safeKey}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 border border-white/15 hover:bg-slate-700'}" style="${active ? `background:${b.color}` : ''}">${b.label}</button>`;
+        return `<button onclick="setMapFilter('${safeKey}')" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 border border-white/15 hover:bg-slate-700'}" style="${active ? `background:${b.color}` : ''}">${b.label}</button>`;
       }).join('');
     }
     function setMapFilter(cat) { activeMapFilter = cat; renderMapFilterBar(); renderRegionMap(); }
 
     function renderRegionMap() {
       if (!regionMap) {
-        regionMap = L.map('regionMap', { zoomControl: true }).setView([24.48, 118.08], 9);
+        // ★ 關閉預設左上角縮放鈕，改放右下角大拇指友善位置
+        regionMap = L.map('regionMap', { zoomControl: false }).setView([24.48, 118.08], 9);
+        L.control.zoom({ position: 'bottomright' }).addTo(regionMap);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(regionMap);
       }
       regionMarkers.forEach(m => regionMap.removeLayer(m)); regionMarkers = [];
