@@ -50,7 +50,7 @@
       color: #fde047;
     }
 
-    /* 拍立得全版散落牆 */
+    /* 拍立得全版散落牆（電腦版預設） */
     .polaroid-stage {
       position: relative; width: 100%; height: 100%;
       background: radial-gradient(circle at 35% 45%, #1e293b 0%, #090e1a 100%);
@@ -141,11 +141,51 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 3px; }
 
+    /* ★ 手機版專屬排版（電腦版 ≥ 768px 完全不受影響） */
+    @media (max-width: 767px) {
+      #notebookView {
+        overflow-y: auto;
+        padding: 56px 12px 76px 12px;
+        background: radial-gradient(circle at 35% 45%, #1e293b 0%, #090e1a 100%);
+      }
+      #infoCard {
+        position: relative !important;
+        left: auto !important; top: auto !important;
+        transform: none !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        margin-bottom: 16px;
+        padding: 16px !important;
+      }
+      #polaroidStage {
+        position: relative !important;
+        height: auto !important;
+        background: transparent !important;
+        overflow: visible !important;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding-bottom: 16px;
+      }
+      .polaroid-card {
+        position: relative !important;
+        left: auto !important; top: auto !important;
+        transform: rotate(0deg) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 6px 6px 26px 6px !important;
+      }
+      .polaroid-card img, .polaroid-card iframe {
+        height: 135px !important;
+      }
+    }
+
     @page { size: A4 landscape; margin: 0; }
     @media print {
       body, html { height: 100% !important; overflow: hidden !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      header, #nbTopControls, #nbMembersBar, #nbBottomBar, .polaroid-card button { display: none !important; }
-      #notebookView { display: block !important; width: 100vw !important; height: 100vh !important; }
+      header, #nbTopControls, #nbMembersBar, #nbBottomBar, #mobileBottomNav, #mobileTopBar, #mobileMoreMenu, .polaroid-card button { display: none !important; }
+      #notebookView { display: block !important; width: 100vw !important; height: 100vh !important; padding: 0 !important; }
       #infoCard { position: fixed !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; background: rgba(15, 23, 42, 0.92) !important; }
     }
   </style>
@@ -248,9 +288,14 @@
 
     <!-- VIEW 3: 拍立得旅遊手帳＆多人協作簡報模式 -->
     <div id="notebookView" class="hidden w-full h-full relative">
-      <div id="polaroidStage" class="polaroid-stage"></div>
+      <!-- ★ 手機版專屬精簡頂部列（僅手機顯示） -->
+      <div id="mobileTopBar" class="flex md:hidden fixed top-14 left-0 right-0 h-11 px-3 bg-slate-900/90 backdrop-blur border-b border-white/10 items-center justify-between z-[55]">
+        <span id="nbTripBadgeMobile" class="text-xs font-bold text-amber-400 truncate max-w-[65%]"></span>
+        <span id="nbCounterMobile" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 border border-white/15">1 / 1</span>
+      </div>
 
-      <div id="nbTopControls" class="absolute top-3 left-3 right-3 sm:right-auto z-[55] flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- 電腦版原本的頂部控制列（僅 md 以上顯示） -->
+      <div id="nbTopControls" class="hidden md:flex absolute top-3 left-3 right-3 sm:right-auto z-[55] flex-wrap items-center gap-1.5 sm:gap-2">
         <span id="nbTripBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow-lg bg-amber-500 text-slate-950"></span>
         <span id="nbCounter" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-900/85 border border-white/15">1 / 1</span>
         <button onclick="openJoinTripModal()" id="btnJoinTrip" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow-lg transition">
@@ -283,8 +328,9 @@
         </button>
       </div>
 
-      <div id="nbMembersBar" class="absolute top-20 right-3 sm:top-3 sm:right-3 z-[55] flex items-center gap-1.5 glass-card rounded-full px-2.5 py-1"></div>
+      <div id="nbMembersBar" class="hidden md:flex absolute top-3 right-3 z-[55] items-center gap-1.5 glass-card rounded-full px-2.5 py-1"></div>
 
+      <!-- 故事說明卡片（電腦版中央懸浮，手機版置頂流動排版） -->
       <div id="infoCard" class="glass-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90vw] md:w-[70vw] h-[64vh] rounded-2xl p-5 sm:p-8 flex flex-col justify-between overflow-y-auto transition-all duration-300">
         <div id="cardReadMode" class="flex-1 flex flex-col justify-between">
           <div>
@@ -305,7 +351,7 @@
           </div>
           <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
             <span>拍立得邊框顏色／花色代表上傳該照片的成員</span>
-            <span>鍵盤 ← / → 換頁</span>
+            <span class="hidden md:inline">鍵盤 ← / → 換頁</span>
           </div>
         </div>
 
@@ -325,12 +371,57 @@
         </div>
       </div>
 
-      <div id="nbBottomBar" class="absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 border-t border-white/10 px-4 flex items-center justify-between z-[55]">
+      <!-- 拍立得相簿區（電腦版散落牆，手機版兩欄瀑布流） -->
+      <div id="polaroidStage" class="polaroid-stage"></div>
+
+      <!-- 電腦版原本的底部翻頁列（僅 md 以上顯示） -->
+      <div id="nbBottomBar" class="hidden md:flex absolute bottom-0 left-0 right-0 h-12 bg-slate-900/95 border-t border-white/10 px-4 items-center justify-between z-[55]">
         <button onclick="prevPage()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">◀ 上一頁</button>
         <div class="flex-1 mx-4 h-1.5 bg-slate-800 rounded-full overflow-hidden">
           <div id="progressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 10%"></div>
         </div>
         <button onclick="nextPage()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">下一頁 ▶</button>
+      </div>
+
+      <!-- ★ 手機版專屬：底部大拇指導覽列（僅手機顯示） -->
+      <div id="mobileBottomNav" class="flex md:hidden fixed bottom-0 left-0 right-0 h-14 bg-slate-950/95 backdrop-blur-md border-t border-white/15 px-3 items-center justify-between z-[65]">
+        <button onclick="prevPage()" class="flex flex-col items-center justify-center px-3 py-1 text-slate-300 hover:text-white">
+          <span class="text-base leading-none">◀</span>
+          <span class="text-[10px] mt-1 font-semibold">上一頁</span>
+        </button>
+
+        <label id="btnMobileUpload" class="hidden cursor-pointer px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
+          <span>📸 上傳</span>
+          <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleCloudUpload(event)" />
+        </label>
+
+        <button onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center px-3 py-1 text-amber-400 hover:text-amber-300">
+          <span class="text-base leading-none">⋯</span>
+          <span class="text-[10px] mt-1 font-semibold">更多</span>
+        </button>
+
+        <button onclick="nextPage()" class="flex flex-col items-center justify-center px-3 py-1 text-amber-400 hover:text-amber-300">
+          <span class="text-base leading-none">▶</span>
+          <span class="text-[10px] mt-1 font-semibold">下一頁</span>
+        </button>
+      </div>
+
+      <!-- ★ 手機版專屬：「更多」功能抽屜選單 -->
+      <div id="mobileMoreMenu" class="hidden md:hidden fixed inset-0 bg-black/60 z-[70] items-end" onclick="if(event.target.id==='mobileMoreMenu') toggleMobileMoreMenu()">
+        <div class="w-full bg-slate-900 border-t border-white/20 rounded-t-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <span class="text-sm font-bold text-amber-400">功能與管理選單</span>
+            <button onclick="toggleMobileMoreMenu()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-semibold">
+            <button onclick="toggleMobileMoreMenu(); openJoinTripModal();" class="p-2.5 rounded-xl bg-indigo-600/90 text-white">🤝 加入協作</button>
+            <button onclick="toggleMobileMoreMenu(); openModal('addPageModal');" id="btnMobileAddPage" class="hidden p-2.5 rounded-xl bg-sky-600/90 text-white">📄 新增頁面</button>
+            <button onclick="toggleMobileMoreMenu(); triggerExportTrip();" class="p-2.5 rounded-xl bg-amber-600/90 text-white">📦 打包帶走</button>
+            <button onclick="toggleMobileMoreMenu(); window.print();" class="p-2.5 rounded-xl bg-rose-600/90 text-white">📑 匯出 PDF</button>
+            <button onclick="toggleMobileMoreMenu(); toggleCurrentTripStatus();" id="btnMobileToggleStatus" class="hidden p-2.5 rounded-xl bg-slate-700 text-white">🔒 關閉主題</button>
+            <button onclick="toggleMobileMoreMenu(); deleteCurrentTrip();" id="btnMobileDeleteTrip" class="hidden p-2.5 rounded-xl bg-rose-700/90 text-white">🗑️ 刪除主題</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -782,25 +873,23 @@
       renderMembersBar(); renderMapFilterBar(); showView('map'); renderRegionMap();
     }
 
-    // ★ 已修正：同步控制「關閉/開啟主題」與「刪除主題」按鈕（僅限創立者／管理員可見）
     function updateTripOwnerButtons(trip) {
       const canManage = currentUser && trip && (currentUser.is_admin || String(trip.owner_id) === String(currentUser.user_id));
       const isClosed = trip && String(trip.status || 'active').toLowerCase() === 'closed';
       const label = isClosed ? '🔓 重新開啟主題' : '🔒 關閉主題';
-      ['btnToggleTripStatus', 'btnToggleTripStatusMap'].forEach(id => {
+      ['btnToggleTripStatus', 'btnToggleTripStatusMap', 'btnMobileToggleStatus'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.classList.toggle('hidden', !canManage);
         el.textContent = label;
       });
-      ['btnDeleteTrip', 'btnDeleteTripMap'].forEach(id => {
+      ['btnDeleteTrip', 'btnDeleteTripMap', 'btnMobileDeleteTrip'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.classList.toggle('hidden', !canManage);
       });
     }
 
-    // ★ 新增：創立者／管理員一鍵永久刪除整個主題（雙重確認防誤刪）
     async function deleteCurrentTrip() {
       if (!currentUser || !currentTripId) return;
       const trip = DB.trips.find(t => t.trip_id === currentTripId);
@@ -840,7 +929,6 @@
       }
     }
 
-    // 動態讀取目前主題所有站點的 cat 欄位，自動生成篩選按鈕與對應配色
     function renderMapFilterBar() {
       const usedCats = [...new Set(
         currentPages
@@ -902,6 +990,13 @@
     }
     function setOwnerFilter(uid) { filterOwnerId = uid; renderMembersBar(); renderNotebookPage(); }
 
+    function toggleMobileMoreMenu() {
+      const menu = document.getElementById('mobileMoreMenu');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      menu.classList.toggle('flex');
+    }
+
     function renderNotebookPage(randomize = false) {
       const trip = DB.trips.find(t => t.trip_id === currentTripId);
       updateTripOwnerButtons(trip);
@@ -909,6 +1004,14 @@
       document.getElementById('btnUploadMedia').classList.toggle('hidden', !canEdit);
       document.getElementById('btnAddPage').classList.toggle('hidden', !canEdit);
       document.getElementById('btnEditPage').classList.toggle('hidden', !canEdit);
+
+      // 同步手機版標題、頁碼與按鈕權限
+      const mobileBadge = document.getElementById('nbTripBadgeMobile');
+      const mobileCounter = document.getElementById('nbCounterMobile');
+      if (mobileBadge) mobileBadge.textContent = trip ? trip.trip_name : currentTripId;
+      if (mobileCounter) mobileCounter.textContent = currentPages.length ? `${currentPageIdx + 1} / ${currentPages.length}` : '0 / 0';
+      document.getElementById('btnMobileUpload')?.classList.toggle('hidden', !canEdit);
+      document.getElementById('btnMobileAddPage')?.classList.toggle('hidden', !canEdit);
 
       if (!currentPages.length) {
         document.getElementById('nbCounter').textContent = '0 / 0';
@@ -1106,7 +1209,6 @@
       } else alert(json.message);
     }
 
-    // AI 新增主題雙步驟：預覽微調 -> 確認寫入
     function switchTripModalStep(step) {
       const box = document.getElementById('addTripModalBox');
       document.getElementById('tripStep1').classList.toggle('hidden', step !== 1);
@@ -1135,7 +1237,6 @@
       finally { btn.textContent = '下一步 / 建立主題'; btn.disabled = false; }
     }
 
-    // 分類欄位可自由編輯，支援 AI 產生的中文分類標籤
     function renderAiPreviewTable() {
       document.getElementById('previewCount').textContent = aiPreviewPages.length;
       document.getElementById('aiPreviewTableBody').innerHTML = aiPreviewPages.map((p, i) => `
@@ -1214,10 +1315,13 @@
       const files = Array.from(event.target.files || []);
       if (!files.length || !currentPages[currentPageIdx]) return;
       const label = document.getElementById('btnUploadMedia');
+      const mobileLabel = document.getElementById('btnMobileUpload');
       const pageId = currentPages[currentPageIdx].page_id;
       let successCount = 0;
       for (let i = 0; i < files.length; i++) {
-        const file = files[i]; label.childNodes[0].textContent = `⏳ 上傳中 (${i + 1}/${files.length})... `;
+        const file = files[i];
+        if (label && label.childNodes[0]) label.childNodes[0].textContent = `⏳ 上傳中 (${i + 1}/${files.length})... `;
+        if (mobileLabel && mobileLabel.querySelector('span')) mobileLabel.querySelector('span').textContent = `⏳ ${i + 1}/${files.length}`;
         try {
           const base64 = await fileToBase64(file);
           const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'uploadMedia', trip_id: currentTripId, page_id: pageId, owner_id: currentUser.user_id, fileBase64: base64, mimeType: file.type, fileName: file.name }) });
@@ -1225,7 +1329,9 @@
           if (json.status === 'success') { DB.media.push(json.media); successCount++; renderNotebookPage(); }
         } catch (err) { console.error(err); }
       }
-      label.childNodes[0].textContent = '📸 上傳照片/影片 '; event.target.value = '';
+      if (label && label.childNodes[0]) label.childNodes[0].textContent = '📸 上傳照片/影片 ';
+      if (mobileLabel && mobileLabel.querySelector('span')) mobileLabel.querySelector('span').textContent = '📸 上傳';
+      event.target.value = '';
       if (successCount > 0) alert(`✅ 已成功上傳 ${successCount} / ${files.length} 個檔案！`);
     }
 
